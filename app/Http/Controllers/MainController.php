@@ -1,0 +1,1746 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use DB;
+use App;
+use Auth;
+use Cookie;
+use App\Language;
+use App\Currency;
+use App\Category;
+use App\Product;
+use App\Brand;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
+use App\Mail\UserRedisteredEmail;
+use App\Mail\OrderSubmitedEmail;
+use App\Mail\OrderSubmitedAdminEmail;
+use App\Mail\NewQuestionEmail;
+use App\Mail\NewReviewEmail;
+use App\Mail\NewRequestEmail;
+use Illuminate\Support\Facades\Mail;
+
+class MainController extends Controller
+{
+    /**
+     * Show the application dashboard.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function main($city = '')
+    {
+        $ads = [];
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $banners = DB::table('galleries')->where('id', 10)->value('slides');
+        $slides = DB::table('galleries')->where('id', 9)->value('slides');
+        $brands = DB::table('brands')->where('source', 'LIKE', '%"duso"%')->where('brand_link', '!=', 'prochee')->select('brand_avatar', 'brand_link')->limit(18)->get();
+        $featured = Product::getTopProds('duso');
+        $catalog = Product::getTopHome('duso', 16);
+        $adsets = DB::table('ad_sets')->where('is_active', 1)
+                    ->inRandomOrder()->limit(1)->get()->toArray();
+        if ($adsets !== null) {
+            foreach ($adsets as $key => $adset) {
+                $variable = DB::table('ads')->where('is_active', true)
+                    ->where('ad_set', 'like', '%"' . $adset->id . '"%')->get();
+                foreach ($variable as $r => $value) {
+                    $ads[$key][$r]['pic'] = $value->pic;
+                    $ads[$key][$r]['link'] = $value->link;
+                    $ads[$key][$r]['title'] = $value->title;
+                    $ads[$key][$r]['size'] = $value->size;
+                }
+            }
+        }
+
+        // DB::table('site_options')
+        //     ->where('option_key', 'social')
+        //     ->where('source', 'duso')
+        //     ->update(['option_value' => '[ {"icon":"facebook","link":"https://www.facebook.com/duso.ua"}, {"icon":"instagram","link":"https://www.instagram.com/duso_company/"}, {"icon":"youtube","link":"https://www.youtube.com/channel/UCkPfW-M9goPMARHQcCg9Zaw"}, {"icon":"pinterest","link":"https://www.pinterest.com/sergiimotuz/"}, {"icon":"whatsapp","link":"https://api.whatsapp.com/send?phone=380445315722"}, {"icon":"viber","link":"viber://pa?chatURI=dusoukraine"}, {"icon":"facebook-messenger","link":"https://m.me/duso.ua"} ]']);
+
+        // DB::table('site_options')
+        //     ->where('option_key', 'footermenu1')
+        //     ->where('source', 'duso')
+        //     ->update(['option_value' => '[ {"name":"г. Киев, ул. Тимирязевская, 64", "lang":"ru", "email": "1@duso.ua", "phone":"+38 (044) 506-77-77"}, {"name":"м. Київ, ул. Тимирязівська, 64", "lang":"ua", "email": "1@duso.ua", "phone":"+38 (067) 239-20-09"} ]']);
+
+        // DB::table('site_options')->where('option_key', 'seo_text')
+        //     ->where('option_helper', 'ru')
+        //     ->where('source', 'like', '%duso%')
+        //     ->update(['option_value' => '<div><p><strong>Компанія ДЮСО</strong> відкриває успішні бізнес-проекти в beauty-індустрії і впевнено лідирує на ринку косметологічного обладнання та косметологічної меблів для салонів краси, SPA центрів, WELLNESS, МАНИКЮРА і ПЕДИКЮРУ, ПЕРУКАРЕНЬ.</p><p>Консалтинг <strong>ДЮСО </strong>- ми пропонуємо професійну допомогу у відкритті з нуля і «під ключ» салонів краси, перукарень, барбершопов, підприємств індустрії краси, клінік естетичної медицини і СПА-центрів.</p><p>У нашій компанії вам запропонують повний комплекс послуг - від розробки дизайн-проекту і створення бізнес-плану салону краси до комплексного оснащення вашого б`юті-центру професійним висококласним косметологічним обладнанням!</p><p>У <strong>ДЮСО </strong>запропонований широкий асортимент косметологічного обладнання: апарати для косметології, косметологічні апарати для особи, професійні апарати по догляду за обличчям і тілом, апарати для масажу, сучасні апаратні методики проти старіння шкіри, апарати для рф-ліфтингу і комплексної RF-терапії, косметологічні апарати для мікронідлінга -мікроігольчатой ​​терапії, обладнання для неінвазивної косметології, косметологічні лазери для епіляції, апарати для лазерного ліполізу, обладнання для лазерної косметолог ії, апарати для фракційного омолодження шкіри, апарати для SMAS-ліфтингу омолодження з технологією HIFU, косметологічні системи ультразвукового ліполізу, універсальні лазери IPL-терапії для фотоомолодження, апарати для кріоліполіза, апаратні технології для вакуумного масажу, системи для корекції контурів тіла, апарати кавітації, апарати кисневої мезотерапії, косметологічні комбайни для догляду за шкірою обличчя, мультифункціональні косметологічні платформи для гідропілінг, мікродермабразії, електропорації, апарати для л ица і тіла з LED (світлодіодами), апарати для іонофорезу, фонофорез і кріотерапії.</p><p>У нас ви можете купити найкраще обладнання для косметологічних кабінетів, обладнання для нігтьового салону, обладнання для подологіческого кабінету, дзеркала для салону краси, лампи лупи, інвентар для салону краси, косметологічні кушетки, інструменти для салонів краси, косметологічні столи, крісла для салонів краси, косметологічні стільчики, косметологічні візки, інструменти для стерилізації та дезінфекції, лампи для манікюру, подологіческіе крісла, крісла з ваннами для педикюру, подологіческіе крісла-ку еткі, апарати для процедур апаратного манікюру і апаратного педикюру, косметологічні кушетки з підігрівом, кушетки для масажу, засоби по догляду за нігтями і косметику для рук і ніг, косметику і доглядають кошти, що забезпечують здоров`я, захист і зміцнення нігтьової пластини</p><p>ВСЕ, що потрібно для перукарень: аксесуари для перукарень, дзеркала для перукарні, інвентар для перукарні, Барбер-крісла, мийки крісла для перукарні, обладнання для перукаря, перукарні столики, перукарський стіл з дзеркалом, професійне перукарське обладнання, стільці для перукарні, візки для перукарів, перукарні тумбочки, крісла для барбершопов</p><p>Ми є ексклюзивним представником відомих світових брендів, таких як:&nbsp;</p><p></p><ul><li><span style="font-size: 1rem;">Takara Belmont (Японія),&nbsp;</span></li><li><span style="font-size: 1rem;">Gamma &amp; Bross (Італія) виробляють обладнання для перукарень, барбершопов і салонів краси преміум і люкс-класу,</span></li><li>GHARIENI (Німеччина) - на думку Forbes Travel Guide - Gharieni Group є зразком якості і визнаний, як кращий виробник обладнання для SPA і wellness для готелів і курортів класу люкс на 2019 рік!</li><li>Icoone (Італія),&nbsp;</li><li>EndyMed (Ізраїль),&nbsp;</li><li>концерн EunSung Global - з 1995 року займається створенням, розробкою, виробництвом обладнання для естетичної медицини і косметології.</li><li>DIDIER Lab - розкішний бренд NAIL-індустрії з ФРАНЦІЇ,</li><li>BAEHR - усвідомлений вибір Подогов, це бренд професійної косметики та обладнання по догляду за ногами і руками з Німеччини.</li></ul><p></p><p>Кожне перукарське крісло, мийка для голови або стильне дзеркало для барбершопа створені руками майстрів, захоплених своєю справою.</p></div>']);
+
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('main', [
+            'ads' => $ads,
+            'languages' => $languages,
+            'catalog' => $catalog,
+            'featured' => $featured,
+            'currencies' => $currencies,
+            'slides' => json_decode($slides),
+            'banners' => json_decode($banners),
+            'categories' => $categories, 
+            'brands' => $brands, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function product($slug)
+    {
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+        $featured = Product::getTopProds('duso');
+        $product = Product::getProdByLink($slug, 'duso');
+        $comments = DB::table('comments')
+            ->where('created_for', 'product')
+            ->where('link', $slug)
+            ->whereNotNull('user_email')
+            ->where('is_active', true)
+            ->limit(30)->get();
+        
+        if ($product == null) {
+            return abort(404);
+        }
+        
+        $newcount = $product->views_count + 1;
+        DB::table('products')
+            ->where('id', $product->product_id)->update(['views_count' => "$newcount"]);
+        
+        $brands = DB::table('brands')
+            ->where('source', 'LIKE', '%duso%')
+            ->select('brand_avatar', 'brand_link')
+            ->limit(8)
+            ->get();
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        $hreflang = [];
+        $currentPath = \Request::path();           // например: ru/product/nazvanie-tovara
+        $segments = explode('/', $currentPath);
+  
+        foreach ($languages as $lang) {
+            
+            $locale = $lang->short;
+            
+            // Заменяем первый сегмент (язык) на текущий язык
+            $newSegments = $segments;
+            $newSegments[0] = $locale;   // предполагаем, что язык — первый сегмент URL
+            
+            $url = url(implode('/', $newSegments));
+            
+            $hreflang[] = [
+                'lang' => $locale,
+                'url'  => $url
+            ];
+        }
+
+        foreach ($hreflang as $key => $item) {
+            if ($item['lang'] === 'ua') {
+                $hreflang[$key]['lang'] = 'uk';     // меняем ua → uk только для hreflang
+            }
+        }
+
+        if (explode('/', \Request::path())[1] == 'embed') {
+            return view('embed', [
+                'languages' => $languages,
+                'featured' => $featured,
+                'currencies' => $currencies,
+                'product' => $product,
+                'categories' => $categories, 
+                'brands' => $brands, 
+                'footer_social' => json_decode($footer_social), 
+                'footer_contacts' => json_decode($footer_contacts), 
+                'currency_current' => $currency_current,
+                'hreflang' => $hreflang
+            ]);
+        }
+
+        return view('product', [
+            'languages' => $languages,
+            'featured' => $featured,
+            'currencies' => $currencies,
+            'product' => $product,
+            'comments' => $comments,
+            'categories' => $categories, 
+            'brands' => $brands, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current,
+            'hreflang' => $hreflang
+        ]);
+    }
+    
+    public function catalog(Request $request, $category = '', $child = '', $lvl3 = '')
+    {
+        if ($lvl3 !== '') {
+            $linkcategory = $lvl3;
+        }else{
+            if ($child !== '') {
+                $linkcategory = $child;
+            }else{
+                $linkcategory = $category;
+            }
+        }
+
+        $children = Category::getChildrenCategories('duso', $linkcategory);
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+        $featured = Product::getTopProds('duso');
+        $brands = DB::table('brands')->where('source', 'LIKE', '%"duso"%')->where('brand_link', '!=', 'prochee')->select('brand_avatar', 'brand_link')->limit(18)->get();
+
+        if (($request->brand !== null)) {
+            $categoryname = __('a.product_brand') . ' ' . ucwords($request->brand);
+            $category_brands = [];
+            $banner = '';
+        }else{
+            $categoryname = Category::getTitle($linkcategory);
+            $category_brands = Brand::categoryBrands(Category::getByLink($linkcategory));
+            $banner = Category::where('id', Category::getByLink($linkcategory))->value('avatar_big');
+        }
+        
+        $catalog = Product::getProdsFromCatalog(
+            $request->brand, 
+            $linkcategory,
+            'duso',
+            ($request->input('sort') !== null ? $request->input('sort') : 0) ?? 0,
+            ($request->input('results') !== null ? $request->input('results') : 12)
+        );
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('catalog', [
+            'banner' => $banner, 
+            'brands' => $brands, 
+            'catalog' => $catalog, 
+            'children' => $children, 
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'categoryname' => $categoryname, 
+            'category_brands' => $category_brands,
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function newComment(Request $request)
+    {
+        DB::table('comments')->insert([
+            'created_at' => date('Y-m-d h:i:s'),
+            'created_for' => $request->input('type'),
+            'parent_id' => 0,
+            'stars' => $request->input('stars') ?? 5,
+            'by_user_id' => Auth::user()->id ?? 0,
+            'user_name' => $request->input('author'),
+            'user_email' => $request->input('email'),
+            'message' => $request->input('text'),
+            'link' => $request->input('p'),
+            'is_active' => (\Auth::check() ? (Auth::user()->role == 'admin' ? 1 : 0) : 0),
+        ]);
+        
+        // $prod = DB::table('products')->where('link', $request->input('p'))->first();
+        // $all_rate = ($prod->rating*$prod->reviewCount) + $request->input('stars') ?? 5;
+        // $rate = $all_rate / ($prod->reviewCount+1);
+
+        // DB::table('products')->where('link', $request->input('p'))->update(
+        //     [
+        //         'reviewCount' => DB::raw('reviewCount+1'),
+        //         'rating' => round($rate, 1)
+        //     ]
+        // );
+
+        return response()->json(__('a.comment_added'));
+    }
+
+    public function newRate(Request $request)
+    {
+        DB::table('comments')->insert([
+            'created_at' => date('Y-m-d h:i:s'),
+            'created_for' => $request->input('type'),
+            'parent_id' => 0,
+            'stars' => $request->input('stars') ?? 5,
+            'by_user_id' => Auth::user()->id ?? 0,
+            'link' => $request->input('p'),
+            'is_active' => (\Auth::check() ? (Auth::user()->role == 'admin' ? 1 : 0) : 0),
+        ]);
+        
+        // $prod = DB::table('products')->where('link', $request->input('p'))->first();
+        // $all_rate = ($prod->rating*$prod->reviewCount) + $request->input('stars') ?? 5;
+        // $rate = $all_rate / ($prod->reviewCount+1);
+
+        // DB::table('products')->where('link', $request->input('p'))->update(
+        //     ['rating' => round($rate, 1)]
+        // );
+
+        return response()->json('rated');
+    }
+
+    public function search($request = '')
+    {
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+        $featured = Product::getTopProds('duso');
+        $currency_current = Currency::curCurrency();
+        $search = Product::searchProd($request, 'duso');
+        $ads = [];
+        
+        if ($search->all() == []) {
+            return abort(404);
+        }
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $adsets = DB::table('ad_sets')->where('is_active', 1)->inRandomOrder()->limit(1)->get()->toArray();
+        if ($adsets !== null) {
+            foreach ($adsets as $key => $adset) {
+                $variable = DB::table('ads')->where('is_active', true)->where('ad_set', 'like', '%"' . $adset->id . '"%')->get();
+                foreach ($variable as $r => $value) {
+                    $ads[$key][$r]['pic'] = $value->pic;
+                    $ads[$key][$r]['link'] = $value->link;
+                    $ads[$key][$r]['title'] = $value->title;
+                    $ads[$key][$r]['size'] = $value->size;
+                }
+            }
+        }
+
+        return view('search', [
+            'ads' => $ads,
+            'search' => $search,
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories,
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function liveSearch($request = '')
+    {
+        if ($request !== '') {
+            $return = [];
+
+            $currency_current = Currency::curCurrency();
+            $search = Product::searchProd($request, 'duso');
+            foreach ($search as $key => $value) {
+                $return[$key]['link'] = $value->link;
+                $return[$key]['avatar_cube'] = $value->avatar_cube;
+                $return[$key]['title'] = $value->title;
+                $return[$key]['rating'] = $value->rating;
+                $return[$key]['price'] = ($value->special_price > $value->price && $value->special_price !== 0 ? $value->special_price : $value->price);
+                $return[$key]['currency'] = $currency_current;
+
+                if ($key == 5) {
+                    break;
+                }
+            }
+            return $return;
+        }
+
+        return __('a.nothing_found');
+    }
+
+    public function setCookieCur($currency) 
+    {
+        if ($currency !== null && $currency !== '') {
+            setcookie('currency_current', $currency, time() + 2*7*24*60*60,'/','catalog.duso.ua', false);
+        }
+        
+        return redirect()->back();
+    }
+
+    public function getSubCategories(Request $request) 
+    {
+        $categories = Category::getSubCategories($request);
+        return $categories;
+    }
+
+    public function getSubCatsById(Request $request) 
+    {
+        $categories = Category::getChildrenCategories('duso', $request->input('p'));
+        return $categories;
+    }
+
+    public function quick($slug)
+    {
+        $product = Product::getProdByLink($slug, 'duso');
+        return view('additional.quick', ['product' => $product]);
+    }
+
+    public function cart($quantity, $link, $tkn)
+    {
+        $ads = [];
+        $select = '*';
+        $product = Product::getProdByLink($link, 'duso');
+        $get_quantity = DB::table('orders')
+            ->where('product_id', $product->product_id)
+            ->where('token', $tkn)
+            ->where('status', 'cart')
+            ->value('quantity');
+
+        if ($get_quantity !== null) {
+            DB::table('orders')
+                ->where('product_id', $product->product_id)
+                ->where('token', $tkn)
+                ->where('status', 'cart')
+                ->update(['quantity' => DB::raw('quantity+1')]);
+        }else{
+            DB::table('orders')->insert([
+                'quantity' => $quantity,
+                'token' => $tkn,
+                'product_id' => $product->product_id,
+                'created_at' => date('Y-m-d h:i:s'),
+                'updated_at' => date('Y-m-d h:i:s'),
+                'status' => 'cart',
+                'user_id' => (Auth::user() !== null ? Auth::user()->id : NULL)
+            ]);
+        }
+
+        $products = self::cartPrepare($tkn);
+        $adsets = DB::table('ad_sets')->where('is_active', 1)->inRandomOrder()->limit(1)->get()->toArray();
+        if ($adsets !== null) {
+            foreach ($adsets as $key => $adset) {
+                $variable = DB::table('ads')->where('is_active', true)->where('ad_set', 'like', '%"' . $adset->id . '"%')->get();
+                foreach ($variable as $r => $value) {
+                    $ads[$key][$r]['pic'] = $value->pic;
+                    $ads[$key][$r]['link'] = $value->link;
+                    $ads[$key][$r]['title'] = $value->title;
+                    $ads[$key][$r]['size'] = $value->size;
+                }
+            }
+        }
+        
+        return view('additional.cart', ['products' => $products, 'ads' => $ads]);
+    }
+
+    public function cartPage()
+    {
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+        $featured = Product::getTopProds('duso');
+
+        $brands = DB::table('brands')
+            ->where('source', 'LIKE', '%duso%')
+            ->select('brand_avatar', 'brand_link')
+            ->limit(8)
+            ->get();
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+        return view('cart', [
+            'languages' => $languages,
+            'featured' => $featured,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'brands' => $brands, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function orderThanx($id)
+    {
+        $categories = Category::getCategories('duso');
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $featured = Product::getTopProds('duso');
+        $order = DB::table('deals')->where('id', $id)->first();
+
+        if ($order->thanx_seen == 1) {
+            return abort(404);
+        }
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('thanksfororder', [
+            'id' => $id,
+            'categories' => $categories,
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function contactUs()
+    {
+        $categories = Category::getCategories('duso');
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $featured = Product::getTopProds('duso');
+        
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('contact-us', [
+            'categories' => $categories,
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function requestForm(Request $request)
+    {
+        $files = $request->file('files');
+
+        if($request->hasFile('files')){
+            foreach ($files as $file) {
+
+                $name = md5(date('Y-m-d h:i:s')) . '.' . $file->getClientOriginalExtension();
+                $destinationPath = public_path('service') . '/dvvd8w1WQBrMYAGfumC3guMbwtECtxzJjz85BlF1/';
+                $file->move($destinationPath, $name);
+                $names[] = public_path('service') . '/dvvd8w1WQBrMYAGfumC3guMbwtECtxzJjz85BlF1/' . md5(date('Y-m-d h:i:s')) . '.' . $file->getClientOriginalExtension();
+            }
+        }
+
+        if ($request->hasFile('warranty')) {
+            $image = $request->file('warranty');
+            $name2 = md5(date('Y-m-d h:i:s')) . '.' . $image->getClientOriginalExtension();;
+            $destinationPath2 = public_path('service') . '/dvvd8w1WQBrMYAGfumC3guMbwtECtxzJjz85BlF1/';
+
+            $image->move($destinationPath2, $name2);
+            $warranty = public_path('service') . '/dvvd8w1WQBrMYAGfumC3guMbwtECtxzJjz85BlF1/' . md5(date('Y-m-d h:i:s')) . '.' . $image->getClientOriginalExtension();
+        }
+
+        $data = new \stdClass();
+        $data->fullname = $request->input('fullname');
+        $data->phone = $request->input('phone');
+        $data->salonname = $request->input('salonname');
+        $data->salonaddr = $request->input('salonaddr');
+        $data->warranty_ihave = ($request->input('warranty_ihave') == 'on' ? 'Да' : 'Нет');
+        $data->message = $request->input('message');
+        $data->files = $names ?? '';
+        $data->warranty = $warranty ?? '';
+        
+        Mail::to(env('MAIL_SERVICE_USERNAME'))->cc(env('MAIL_CCO_USERNAME'))->send(new NewRequestEmail($data));
+        return redirect()->back()->withErrors(__('a.thanx_for_writing'));
+    }
+
+    public function contactUsForm(Request $request)
+    {
+        $data = new \stdClass();
+        $data->name = $request->input('name');
+        $data->message = $request->input('message');
+        $data->email = $request->input('email');
+        $data->lang = App::getLocale();
+        $data->user_id = Auth::user()->id ?? 0;
+        
+        Mail::to(env('MAIL_NOTIFICATION_USERNAME'))->send(new NewQuestionEmail($data));
+        return redirect()->back()->withErrors(__('a.thanx_for_writing'));
+    }
+
+    public function contactUsFormReview(Request $request)
+    {
+        $data = new \stdClass();
+        $data->name = $request->input('name');
+        $data->message = $request->input('message');
+        $data->email = $request->input('email');
+        $data->lang = App::getLocale();
+        $data->user_id = Auth::user()->id ?? 0;
+
+        if(!$request->input('lastname')) {
+            Mail::to(env('MAIL_NOTIFICATION_CEO'))->send(new NewReviewEmail($data));
+        }
+        
+        return redirect()->back()->with('error', __('a.thanx_for_review'));
+    }
+
+    public function callbackForm(Request $request)
+    {
+        $data = new \stdClass();
+        $data->name = $request->input('phone');
+        $data->message = 'Запрос обратной связи с клиентом';
+        $data->email = $request->input('email');
+        $data->lang = App::getLocale();
+        $data->user_id = Auth::user()->id ?? 0;
+        
+        Mail::to(env('MAIL_NOTIFICATION_USERNAME'))->send(new NewQuestionEmail($data));
+        return redirect()->back()->withErrors(__('a.thanx_for_writing'));
+    }
+
+    public function newDeal(Request $request)
+    {
+        if ($request->agreement !== 'on') {
+            return redirect()->back()->withErrors(__('a.please_agree'));
+        }
+
+        if ($request->c == 'disabled') {
+            return redirect()->back()->withErrors(__('a.error_tryagain'));
+        }
+
+        if ($request->checkout_payment_method_0 == '0') {
+            $payment = __('a.paycash');
+        }elseif($request->checkout_payment_method_0 == '1'){
+            $payment = __('a.paycard');
+        }
+
+        $newaccount = $request->create_new_acc ?? 'off';
+        
+        if ($newaccount == 'on') {
+            $pass = rand(1000000000000000,9999999999999999);
+            $password_hashed = Hash::make($pass);
+
+            $issetuser = DB::table('users')->where('email', $request->checkout_email)->value('id');
+            if ($issetuser == null) {
+                DB::table('users')->insert([
+                    'name' => $request->checkout_firstn ?? '',
+                    'surname' => $request->checkout_lastn ?? '',
+                    'phone' => $request->checkout_phone ?? '',
+                    'email' => $request->checkout_email ?? '',
+                    'password' => $password_hashed,
+                    'created_at' => date('Y-m-d h:i:s'),
+                    'role' => 'client',
+                    'work_at' => $request->checkout_company ?? ''
+                ]);
+
+                $data = new \stdClass();
+                $data->email = $request->checkout_email;
+                $data->pass = $pass;
+                $data->name = $request->checkout_firstn;
+                
+                Mail::to($request->checkout_email)->send(new UserRedisteredEmail($data));
+            }
+        }
+
+        $user_id = DB::table('users')->where('email', $request->checkout_email)->value('id');
+        $products = self::cartPrepare($request->c ?? rand(100,999));
+        if (!$products->isEmpty()) {
+            $total = 0;
+            $json = [];
+
+            foreach ($products as $key => $p) {
+
+                if ($p->special_price > 0) {
+                    $current_price = $p->special_price;
+                }else{
+                    $current_price = $p->price;
+                }
+
+                $json[$key]['title'] = $p->title;
+                $json[$key]['price'] = $current_price;
+                $json[$key]['pic'] = $p->avatar_cube;
+                $json[$key]['link'] = $p->link;
+                $json[$key]['quantity'] = $p->quantity;
+                $json[$key]['brand'] = $p->name;
+                $json[$key]['rating'] = $p->rating;
+                $json[$key]['lang'] = $p->lang;
+
+                $total = $total + $current_price*$p->quantity;
+
+                DB::table('orders')
+                    ->where('token', $request->c)
+                    ->where('status', 'cart')
+                    ->update(['status' => 'deal']);
+            }
+
+            DB::table('deals')->insert([
+                'full_price' => $total,
+                'status' => 1,
+                'discount' => 0.00,
+                'user_id' => Auth::user()->id ?? ($newaccount == 'on' ? $user_id : 0),
+                'created_at' => date('Y-m-d h:i:s'),
+                'client_lang' => $products[0]->lang,
+                'prods_json' => json_encode($json) ?? '[]',
+                'checkout_firstn' => $request->checkout_firstn ?? __('a.not_specified'),
+                'checkout_lastn' => $request->checkout_lastn ?? __('a.not_specified'),
+                'checkout_company' => $request->checkout_company ?? __('a.not_specified'),
+                'checkout_email' => $request->checkout_email ?? __('a.not_specified'),
+                'checkout_phone' => $request->checkout_phone ?? __('a.not_specified'),
+                'checkout_city' => $request->checkout_city ?? __('a.not_specified'),
+                'checkout_street_address' => $request->checkout_street_address ?? __('a.not_specified'),
+                'checkout_comment' => $request->checkout_comment ?? __('a.not_specified'),
+                'payment' => $payment ?? __('a.not_specified'),
+            ]);
+
+        }else{
+            return redirect()->back()->withErrors(__('a.error_tryagain'));
+        }
+        
+        $order_id = DB::table('deals')->orderBy('id', 'desc')->value('id');
+
+        $data = new \stdClass();
+        $notif = new \stdClass();
+        $data->products = $json;
+        $data->total = $total;
+        $data->email = $request->checkout_email;
+        $data->name = $request->checkout_firstn;
+        $data->order_id = $order_id;
+        $data->currency = Currency::curCurrency();
+        $notif->products = $json;
+        $notif->total = $total;
+        $notif->order_id = $order_id;
+        $notif->email = $request->checkout_email;
+        $notif->name = $request->checkout_firstn;
+        $notif->surname = $request->checkout_lastn;
+        $notif->currency = Currency::curCurrency();
+        $notif->user_id = $user_id;
+        
+        Mail::to($request->checkout_email)->send(new OrderSubmitedEmail($data));
+        Mail::to(env('MAIL_NOTIFICATION_USERNAME'))->send(new OrderSubmitedAdminEmail($notif));
+
+        return redirect('/' . App::getLocale() . '/order/thank-you/' . $order_id);
+    }
+
+    public function checkout()
+    {
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+        $featured = Product::getTopProds('duso');
+        $products = self::cartPrepare($tkn = $_COOKIE["cart"] ?? rand(100,999));
+
+        if ($products->isEmpty()) {
+            return redirect('/' . App::getLocale() . '/cart');
+        }
+
+        $brands = DB::table('brands')
+            ->where('source', 'LIKE', '%duso%')
+            ->select('brand_avatar', 'brand_link')
+            ->limit(8)
+            ->get();
+
+        $currency_current = Currency::curCurrency();
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        
+        return view('checkout', [
+            'products' => $products,
+            'languages' => $languages,
+            'featured' => $featured,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'brands' => $brands, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function cartPageUpdates($tkn)
+    {
+        $products = self::cartPrepare($tkn);
+        return view('additional.cart.page', ['products' => $products]);
+    }
+
+    public function cartModalUpdates($tkn)
+    {
+        $ads = [];
+        $adsets = DB::table('ad_sets')->where('is_active', 1)->inRandomOrder()->limit(1)->get()->toArray();
+        if ($adsets !== null) {
+            foreach ($adsets as $key => $adset) {
+                $variable = DB::table('ads')->where('is_active', true)->where('ad_set', 'like', '%"' . $adset->id . '"%')->get();
+                foreach ($variable as $r => $value) {
+                    $ads[$key][$r]['pic'] = $value->pic;
+                    $ads[$key][$r]['link'] = $value->link;
+                    $ads[$key][$r]['title'] = $value->title;
+                    $ads[$key][$r]['size'] = $value->size;
+                }
+            }
+        }
+        $products = self::cartPrepare($tkn);
+        return view('additional.cart.inner', ['products' => $products, 'ads' => $ads]);
+    }
+
+    public function cartQuantity(Request $request, $tkn)
+    {
+        $id = Product::where('link', $request->input('p'))->value('id');
+
+        $ads = [];
+        $adsets = DB::table('ad_sets')->where('is_active', 1)->inRandomOrder()->limit(1)->get()->toArray();
+        if ($adsets !== null) {
+            foreach ($adsets as $key => $adset) {
+                $variable = DB::table('ads')->where('is_active', true)->where('ad_set', 'like', '%"' . $adset->id . '"%')->get();
+                foreach ($variable as $r => $value) {
+                    $ads[$key][$r]['pic'] = $value->pic;
+                    $ads[$key][$r]['link'] = $value->link;
+                    $ads[$key][$r]['title'] = $value->title;
+                    $ads[$key][$r]['size'] = $value->size;
+                }
+            }
+        }
+
+        if ($request->input('q') < 1) {
+            DB::table('orders')->where('product_id', $id)
+                ->where('status', 'cart')->where('token', $tkn)
+                ->delete();
+        }else{
+            DB::table('orders')->where('product_id', $id)
+                ->where('status', 'cart')->where('token', $tkn)
+                ->update([
+                    'quantity' => $request->input('q')
+                ]
+            );
+        }
+
+        $products = self::cartPrepare($tkn);
+        return view('additional.cart.inner', ['products' => $products, 'ads' => $ads]);
+    }
+
+    public function cartUpdate(Request $request, $tkn)
+    {
+        return $products = self::cartPrepare($tkn);
+    }
+
+    public function checkWishes(Request $request, $tkn)
+    {
+    	return DB::table('orders')->join('products', 'products.id', 'orders.product_id')
+            ->where('orders.token', $tkn)->where('orders.status', 'wish')
+            ->select('products.link')
+            ->get()->toArray();
+    }
+
+    public function checkCompares(Request $request, $tkn)
+    {
+        return DB::table('orders')->join('products', 'products.id', 'orders.product_id')
+            ->where('orders.token', $tkn)->where('orders.status', 'compare')
+            ->select('products.link')
+            ->get()->toArray();
+    }
+
+    public function cartRemove(Request $request, $tkn)
+    {
+        $p = Product::getProdByLink($request->input('p'), 'duso');
+        DB::table('orders')->where('token', $tkn)
+            ->where('product_id', $p->product_id)
+            ->where('status', 'cart')
+            ->delete();
+
+        return response()->json('removed');
+    }
+
+    public function wishlist(Request $request)
+    {
+        $ads = [];
+        $tkn = $_COOKIE["cart"] ?? '';
+        $categories = Category::getCategories('duso');
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $featured = Product::getTopProds('duso');
+        
+        $catalog = DB::table('orders')->where('token', $tkn)
+            ->join('products', 'orders.product_id', '=', 'products.id')
+            ->join('products_translations', 'products_translations.product_id', '=', 'products.id')
+            ->where('products_translations.lang', App::getLocale())
+            ->where('orders.status', 'wish')
+            ->select('products.link', 'products.avatar_cube', 'products.categories', 'products.rating', 'products.brand_id', 'products_translations.title', 'products.price', 'products.special_price')
+            ->get();
+
+        $adsets = DB::table('ad_sets')->where('is_active', 1)
+                    ->inRandomOrder()->limit(1)->get()->toArray();
+        if ($adsets !== null) {
+            foreach ($adsets as $key => $adset) {
+                $variable = DB::table('ads')->where('is_active', true)
+                    ->where('ad_set', 'like', '%"' . $adset->id . '"%')->get();
+                foreach ($variable as $r => $value) {
+                    $ads[$key][$r]['pic'] = $value->pic;
+                    $ads[$key][$r]['link'] = $value->link;
+                    $ads[$key][$r]['title'] = $value->title;
+                    $ads[$key][$r]['size'] = $value->size;
+                }
+            }
+        }
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('wishlist', [
+            'ads' => $ads,
+            'categories' => $categories,
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current,
+            'catalog' => $catalog
+        ]);
+    }
+    
+    public function compare(Request $request)
+    {
+        $tkn = $_COOKIE["cart"] ?? '';
+        $categories = Category::getCategories('duso');
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $featured = Product::getTopProds('duso');
+
+        $catalog = DB::table('orders')->where('token', $tkn)
+            ->join('products', 'orders.product_id', '=', 'products.id')
+            ->join('products_translations', 'products_translations.product_id', '=', 'products.id')
+            ->where('products_translations.lang', App::getLocale())
+            ->where('orders.status', 'compare')
+            ->select('products.link', 'products.avatar_cube', 'products.categories', 'products.rating', 'products.brand_id', 'products_translations.title', 'products.price', 'products.special_price', 'products.rating', 'products.reviewCount')
+            ->get();
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('compare', [
+            'catalog' => $catalog,
+            'categories' => $categories,
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function wishCount(Request $request, $tkn)
+    {
+        $p = Product::getProdByLink($request->input('p'), 'duso');
+        $get_quantity = DB::table('orders')
+            ->where('product_id', $p->product_id)
+            ->where('token', $tkn)
+            ->where('status', 'wish')
+            ->value('id');
+
+        if ($get_quantity == null) {
+            DB::table('orders')->insert([
+                'quantity' => '1',
+                'token' => $tkn,
+                'product_id' => $p->product_id,
+                'created_at' => date('Y-m-d h:i:s'),
+                'updated_at' => date('Y-m-d h:i:s'),
+                'status' => 'wish'
+            ]);
+        }
+
+        return DB::table('orders')->where('token', $tkn)
+            ->where('status', 'wish')
+            ->count();
+    }
+
+    public function wishes(Request $request, $tkn)
+    {
+        return DB::table('orders')->where('token', $tkn)
+            ->where('status', 'wish')
+            ->count();
+    }
+
+    public function prodCompare(Request $request, $tkn)
+    {
+        $prod = Product::getProdByLink($request->input('prod'), 'duso');
+        $check = DB::table('orders')
+            ->where('status', 'compare')
+            ->where('token', $tkn)
+            ->where('product_id', $prod->product_id)
+            ->first();
+        
+        if (null !== $check) {
+            DB::table('orders')
+                ->where('status', 'compare')
+                ->where('token', $tkn)
+                ->where('product_id', $prod->product_id)
+                ->delete();
+
+            return response()->json('removed');
+        }else{
+            DB::table('orders')->insert([
+                'product_id' => $prod->product_id,
+                'token' => $tkn,
+                'quantity' => 1,
+                'created_at' => date('Y-m-d h:i:s'),
+                'status' => 'compare',
+                'user_id' => 0
+            ]);
+
+            return response()->json('added');
+        }
+    }
+
+    public function getWishes(Request $request, $tkn)
+    {
+        $catalog = DB::table('orders')->where('token', $tkn)
+            ->join('products', 'orders.product_id', '=', 'products.id')
+            ->join('products_translations', 'products_translations.product_id', '=', 'products.id')
+            ->where('products_translations.lang', App::getLocale())
+            ->where('orders.status', 'wish')
+            ->select('products.link', 'products.avatar_cube', 'products.categories', 'products.rating', 'products.brand_id', 'products_translations.title', 'products.price')
+            ->get();
+
+        return view('additional.wishes', ['catalog' => $catalog]);
+    }
+
+    public function wishRemove(Request $request, $tkn)
+    {
+        $p = Product::getProdByLink($request->input('p'), 'duso');
+
+        DB::table('orders')->where('token', $tkn)
+            ->where('product_id', $p->product_id)
+            ->where('status', 'wish')
+            ->delete();
+
+        return DB::table('orders')->where('token', $tkn)
+            ->where('status', 'wish')
+            ->count();
+    }
+
+    public function wishMove(Request $request, $tkn)
+    {
+        $p = Product::getProdByLink($request->input('p'), 'duso');
+
+        $count = DB::table('orders')->where('token', $tkn)
+            ->where('product_id', $p->product_id)
+            ->where('status', 'cart')
+            ->value('quantity');
+
+        if ($count == null) {
+            DB::table('orders')->where('token', $tkn)
+                ->where('product_id', $p->product_id)
+                ->where('status', 'wish')
+                ->update([
+                    'status' => 'cart'
+                ]);
+        }else{
+            DB::table('orders')->where('token', $tkn)
+                ->where('product_id', $p->product_id)
+                ->where('status', 'wish')
+                ->delete();
+        }
+
+        return 0;
+    }
+
+    public function wishPrepare($tkn)
+    {
+        $select = '*';
+        $products = DB::table('products')->join('products_translations', 
+            function ($join) use ($select){
+                $join->on('products.id', '=', 'products_translations.product_id')
+                    ->where('products_translations.lang', '=', App::getLocale())
+                    ->where('products.is_active', '=', true);
+            }
+        )->join('orders', 'orders.product_id', '=', 'products.id')
+            ->where('orders.token', $tkn)
+            ->where('orders.status', 'wish')
+            ->get();
+
+        return $products;
+    }
+
+    public function cartPrepare($tkn)
+    {
+        $select = '*';
+        $products = DB::table('products')->join('products_translations', 
+            function ($join) use ($select){
+                $join->on('products.id', '=', 'products_translations.product_id')
+                    ->where('products_translations.lang', '=', App::getLocale())
+                    ->where('products.is_active', '=', true);
+            }
+        )->join('orders', 'orders.product_id', '=', 'products.id')
+            ->join('brands_translations', 'brands_translations.brand_id', '=', 'products.brand_id')
+            ->where('brands_translations.lang', '=', App::getLocale())
+            ->where('orders.token', $tkn)
+            ->where('orders.status', 'cart')
+            ->get();
+
+        return $products;
+    }
+
+    public function actions(Request $request)
+    {
+        DB::table('visitors')->insert([
+            'calling_code' => $request->input('calling_code'),
+            'city' => $request->input('city'),
+            'continent_code' => $request->input('continent_code'),
+            'continent_name' => $request->input('continent_name'),
+            'country' => $request->input('country'),
+            'country_code2' => $request->input('country_code2'),
+            'day_actions' => $request->input('day_actions'),
+            'district' => $request->input('district'),
+            'hostname' => $request->input('hostname'),
+            'ip' => $request->input('ip'),
+            'map_lat' => $request->input('map_lat'),
+            'map_lon' => $request->input('map_lon'),
+            'state_prov' => $request->input('state_prov'),
+            'zipcode' => $request->input('zipcode'),
+            'created_at' => date('Y-m-d h:i:s'),
+            'updated_at' => date('Y-m-d h:i:s'),
+            'action_location' => $request->input('action_location')
+        ]);
+
+        return response()->json('success');
+    }
+
+    public function signIn()
+    {
+        if (Auth::check()) {
+            return redirect('/' . App::getLocale() . '/account/my-profile');
+        }
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $banners = DB::table('galleries')->where('id', 10)->value('slides');
+        $slides = DB::table('galleries')->where('id', 9)->value('slides');
+        $brands = DB::table('brands')->where('source', 'LIKE', '%"duso"%')->where('brand_link', '!=', 'prochee')->select('brand_avatar', 'brand_link')->limit(18)->get();
+        $featured = Product::getTopProds('duso');
+        $catalog = Product::getProdsFromCatalog('dlia-kosmetologii', 'duso', 8);
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('auth.login', [
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function resetPass()
+    {
+        if (Auth::check()) {
+            return redirect('/' . App::getLocale() . '/account/my-profile');
+        }
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('auth.passwords.email', [
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function passwordChangeForm(Request $request)
+    {
+        if (Hash::check($request->input('p_curr'), Auth::user()->password)) {
+            if (strlen($request->input('p_new')) > 7) {
+                if ($request->input('p_new') == $request->input('p_confirm')) {
+                    DB::table('users')->where('id', Auth::user()->id)
+                        ->update(['password' => Hash::make($request->input('p_new'))]);
+                }else{
+                    return redirect()->back()->withErrors(__('a.pass_doesnt_match'));
+                }
+            }else{
+                return redirect()->back()->withErrors(__('a.check_new_pass_legth'));
+            }
+        }else{
+            return redirect()->back()->withErrors(__('a.check_currect_pass'));
+        }
+
+        return redirect()->back()->withErrors(__('a.profile_updated'));
+    }
+
+    public function editProfileForm(Request $request)
+    {
+        DB::table('users')->where('id', Auth::user()->id)
+            ->update([
+                'name' => $request->input('name'),
+                'surname' => $request->input('surname'),
+                'email' => $request->input('email'),
+                'phone' => $request->input('phone')
+            ]
+        );
+
+        DB::table('user_addresses')->where('user_id', Auth::user()->id)
+            ->update([
+                'city' => $request->input('city'),
+                'street' => $request->input('address')
+            ]
+        );
+
+        return redirect()->back()->withErrors(__('a.profile_updated'));
+    }
+
+    public function account()
+    {
+        if (!Auth::check()) {
+            return redirect('/' . App::getLocale() . '/sign-in');
+        }
+
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        $orders = DB::table('deals')->where('user_id', Auth::user()->id)->orderBy('id', 'desc')->limit(3)->get();
+        $address = DB::table('user_addresses')
+            ->where('is_primary', true)
+            ->where('user_id', Auth::user()->id)
+            ->first();
+
+        return view('account.dashboard', [
+            'orders' => $orders,
+            'address' => $address,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function passwordChange()
+    {
+        if (!Auth::check()) {
+            return redirect('/' . App::getLocale() . '/sign-in');
+        }
+
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        $orders = DB::table('deals')->where('user_id', Auth::user()->id)->limit(3)->get();
+        $address = DB::table('user_addresses')
+            ->where('is_primary', true)
+            ->where('user_id', Auth::user()->id)
+            ->first();
+
+        return view('account.password-change', [
+            'orders' => $orders,
+            'address' => $address,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function orderEdit($id)
+    {
+        if (!Auth::check()) {
+            return redirect('/' . App::getLocale() . '/sign-in');
+        }
+
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        $order = DB::table('deals')->where('id', $id)->first();
+        $address = DB::table('user_addresses')
+            ->where('is_primary', true)
+            ->where('user_id', Auth::user()->id)
+            ->first();
+
+        return view('account.order-edit', [
+            'id' => $id,
+            'order' => $order,
+            'address' => $address,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function profileEdit()
+    {
+        if (!Auth::check()) {
+            return redirect('/' . App::getLocale() . '/sign-in');
+        }
+
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        $orders = DB::table('deals')->where('user_id', Auth::user()->id)->limit(3)->get();
+        $address = DB::table('user_addresses')
+            ->where('is_primary', true)
+            ->where('user_id', Auth::user()->id)
+            ->first();
+
+        return view('account.edit-profile', [
+            'orders' => $orders,
+            'address' => $address,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function editAddress($id)
+    {
+        if (!Auth::check()) {
+            return redirect('/' . App::getLocale() . '/sign-in');
+        }
+
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        $orders = DB::table('deals')->where('user_id', Auth::user()->id)->limit(3)->get();
+        $address = DB::table('user_addresses')
+            ->where('is_primary', true)
+            ->where('user_id', Auth::user()->id)
+            ->first();
+
+        return view('account.edit-address', [
+            'orders' => $orders,
+            'address' => $address,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+    
+    public function orderHistory()
+    {
+        if (!Auth::check()) {
+            return redirect('/' . App::getLocale() . '/sign-in');
+        }
+
+        $orders = DB::table('deals')->where('user_id', Auth::user()->id)->orderby('id', 'desc')->paginate(10);
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('account.history', [
+            'orders' => $orders,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function addresses()
+    {
+        if (!Auth::check()) {
+            return redirect('/' . App::getLocale() . '/sign-in');
+        }
+
+        $addresses = DB::table('user_addresses')->where('user_id', Auth::user()->id)->get();
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('account.addresses', [
+            'addresses' => $addresses,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+    
+    public function prepareAccount($token = null)
+    {
+        if (!Auth::check()) {
+            return redirect('/' . App::getLocale() . '/sign-in');
+        }
+
+        if ($token !== null) {
+
+            $tokenize = DB::table('orders')->where('token', $token)
+                ->where('status', 'cart')
+                ->WhereNull('user_id')
+                ->get();
+
+            foreach($tokenize as $item){
+                DB::table('orders')->where('id', $item->id)
+                    ->update([
+                        'user_id' => Auth::user()->id
+                    ]
+                );
+            }
+        }
+
+        return redirect("/" . App::getLocale() . "/account/my-profile");
+    }
+
+    public function categories()
+    {
+        return redirect('/' . App::getLocale());
+    }
+
+    public function subscribe(Request $request)
+    {
+        if ($request->input('e') !== '' && null !== $request->input('e')) {
+            DB::table('subscribers')->insert([
+                'created_at' => date('Y-m-d h:i:s'),
+                'email' => $request->input('e')
+            ]);
+            return response()->json('thankyou');
+        }
+
+        return response()->json('error');
+    }
+
+    public function promo($link = '')
+    {
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+        $featured = Product::getTopProds('duso');
+        if ($link == '') {
+            $promos = DB::table('promo')->where('source', 'LIKE', '%"duso"%')->whereDate('active_till', '>', \Carbon\Carbon::now())->get();
+        }else{
+            $promos = DB::table('promo')->where('source', 'LIKE', '%"duso"%')
+                ->where('link', 'like', "%$link%")
+                ->whereDate('active_till', '>', \Carbon\Carbon::now())->get();
+        }
+      
+        $lang = App::getLocale();
+
+        $sales = [];
+        $prods = [];
+        foreach ($promos as $key => $promo) {
+            if (json_decode($promo->names) !== []) {
+                foreach (json_decode($promo->names) as $name) {
+                    if ($name->lang == $lang) {
+                        $sales[$key]['title'] = $name->title;
+                    }
+                }
+            }
+
+            if (json_decode($promo->banners) !== [] && json_decode($promo->banners) !== null) {
+                foreach (json_decode($promo->banners) as $banner) {
+                    if ($banner->lang == $lang) {
+                        $sales[$key]['pic'] = $banner->pic;
+                    }
+                }
+            }
+
+            if(json_decode($promo->products) !== null){
+                foreach (json_decode($promo->products) as $prod) {
+                    $prods[$key][] = Product::getProdByIdent($prod, 'duso');
+                }
+            }
+            
+            $sales[$key]['link'] = $promo->link;
+            $sales[$key]['active_till'] = \Carbon\Carbon::parse($promo->active_till)->format('d.m.Y');
+            if($prods !== []){
+                $sales[$key]['prods'] = $prods[$key];
+            }else{
+                $sales[$key]['prods'] = [];
+            }
+            
+        }
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+        
+
+        $currency_current = Currency::curCurrency();
+        
+        return view('promo', [
+            'sales' => $sales,
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+    public function outlet()
+    {
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+
+        $banners = DB::table('galleries')->where('id', 10)->value('slides');
+        $slides = DB::table('galleries')->where('id', 9)->value('slides');
+        $brands = DB::table('brands')->where('source', 'LIKE', '%"duso"%')->where('brand_link', '!=', 'prochee')->select('brand_avatar', 'brand_link')->limit(18)->get();
+        $featured = Product::getTopProds('duso');
+        $catalog = Product::getTopProds('duso', 16);
+        $sale_product = Product::getSaleProds('duso', 24);
+        
+        // dd( $sale_product);
+        // $adsets = DB::table('ad_sets')->where('is_active', 1)
+        //             ->inRandomOrder()->limit(1)->get()->toArray();
+        // if ($adsets !== null) {
+        //     foreach ($adsets as $key => $adset) {
+        //         $variable = DB::table('ads')->where('is_active', true)
+        //             ->where('ad_set', 'like', '%"' . $adset->id . '"%')->get();
+        //         foreach ($variable as $r => $value) {
+        //             $ads[$key][$r]['pic'] = $value->pic;
+        //             $ads[$key][$r]['link'] = $value->link;
+        //             $ads[$key][$r]['title'] = $value->title;
+        //             $ads[$key][$r]['size'] = $value->size;
+        //         }
+        //     }
+        // }
+
+        // DB::table('site_options')
+        //     ->where('option_key', 'social')
+        //     ->where('source', 'duso')
+        //     ->update(['option_value' => '[ {"icon":"facebook","link":"https://www.facebook.com/duso.ua"}, {"icon":"instagram","link":"https://www.instagram.com/duso_company/"}, {"icon":"youtube","link":"https://www.youtube.com/channel/UCkPfW-M9goPMARHQcCg9Zaw"}, {"icon":"pinterest","link":"https://www.pinterest.com/sergiimotuz/"}, {"icon":"whatsapp","link":"https://api.whatsapp.com/send?phone=380445315722"}, {"icon":"viber","link":"viber://pa?chatURI=dusoukraine"}, {"icon":"facebook-messenger","link":"https://m.me/duso.ua"} ]']);
+
+        // DB::table('site_options')
+        //     ->where('option_key', 'footermenu1')
+        //     ->where('source', 'duso')
+        //     ->update(['option_value' => '[ {"name":"г. Киев, ул. Тимирязевская, 64", "lang":"ru", "email": "1@duso.ua", "phone":"+38 (044) 506-77-77"}, {"name":"м. Київ, ул. Тимирязівська, 64", "lang":"ua", "email": "1@duso.ua", "phone":"+38 (067) 239-20-09"} ]']);
+
+        // DB::table('site_options')->where('option_key', 'seo_text')
+        //     ->where('option_helper', 'ru')
+        //     ->where('source', 'like', '%duso%')
+        //     ->update(['option_value' => '<div><p><strong>Компанія ДЮСО</strong> відкриває успішні бізнес-проекти в beauty-індустрії і впевнено лідирує на ринку косметологічного обладнання та косметологічної меблів для салонів краси, SPA центрів, WELLNESS, МАНИКЮРА і ПЕДИКЮРУ, ПЕРУКАРЕНЬ.</p><p>Консалтинг <strong>ДЮСО </strong>- ми пропонуємо професійну допомогу у відкритті з нуля і «під ключ» салонів краси, перукарень, барбершопов, підприємств індустрії краси, клінік естетичної медицини і СПА-центрів.</p><p>У нашій компанії вам запропонують повний комплекс послуг - від розробки дизайн-проекту і створення бізнес-плану салону краси до комплексного оснащення вашого б`юті-центру професійним висококласним косметологічним обладнанням!</p><p>У <strong>ДЮСО </strong>запропонований широкий асортимент косметологічного обладнання: апарати для косметології, косметологічні апарати для особи, професійні апарати по догляду за обличчям і тілом, апарати для масажу, сучасні апаратні методики проти старіння шкіри, апарати для рф-ліфтингу і комплексної RF-терапії, косметологічні апарати для мікронідлінга -мікроігольчатой ​​терапії, обладнання для неінвазивної косметології, косметологічні лазери для епіляції, апарати для лазерного ліполізу, обладнання для лазерної косметолог ії, апарати для фракційного омолодження шкіри, апарати для SMAS-ліфтингу омолодження з технологією HIFU, косметологічні системи ультразвукового ліполізу, універсальні лазери IPL-терапії для фотоомолодження, апарати для кріоліполіза, апаратні технології для вакуумного масажу, системи для корекції контурів тіла, апарати кавітації, апарати кисневої мезотерапії, косметологічні комбайни для догляду за шкірою обличчя, мультифункціональні косметологічні платформи для гідропілінг, мікродермабразії, електропорації, апарати для л ица і тіла з LED (світлодіодами), апарати для іонофорезу, фонофорез і кріотерапії.</p><p>У нас ви можете купити найкраще обладнання для косметологічних кабінетів, обладнання для нігтьового салону, обладнання для подологіческого кабінету, дзеркала для салону краси, лампи лупи, інвентар для салону краси, косметологічні кушетки, інструменти для салонів краси, косметологічні столи, крісла для салонів краси, косметологічні стільчики, косметологічні візки, інструменти для стерилізації та дезінфекції, лампи для манікюру, подологіческіе крісла, крісла з ваннами для педикюру, подологіческіе крісла-ку еткі, апарати для процедур апаратного манікюру і апаратного педикюру, косметологічні кушетки з підігрівом, кушетки для масажу, засоби по догляду за нігтями і косметику для рук і ніг, косметику і доглядають кошти, що забезпечують здоров`я, захист і зміцнення нігтьової пластини</p><p>ВСЕ, що потрібно для перукарень: аксесуари для перукарень, дзеркала для перукарні, інвентар для перукарні, Барбер-крісла, мийки крісла для перукарні, обладнання для перукаря, перукарні столики, перукарський стіл з дзеркалом, професійне перукарське обладнання, стільці для перукарні, візки для перукарів, перукарні тумбочки, крісла для барбершопов</p><p>Ми є ексклюзивним представником відомих світових брендів, таких як:&nbsp;</p><p></p><ul><li><span style="font-size: 1rem;">Takara Belmont (Японія),&nbsp;</span></li><li><span style="font-size: 1rem;">Gamma &amp; Bross (Італія) виробляють обладнання для перукарень, барбершопов і салонів краси преміум і люкс-класу,</span></li><li>GHARIENI (Німеччина) - на думку Forbes Travel Guide - Gharieni Group є зразком якості і визнаний, як кращий виробник обладнання для SPA і wellness для готелів і курортів класу люкс на 2019 рік!</li><li>Icoone (Італія),&nbsp;</li><li>EndyMed (Ізраїль),&nbsp;</li><li>концерн EunSung Global - з 1995 року займається створенням, розробкою, виробництвом обладнання для естетичної медицини і косметології.</li><li>DIDIER Lab - розкішний бренд NAIL-індустрії з ФРАНЦІЇ,</li><li>BAEHR - усвідомлений вибір Подогов, це бренд професійної косметики та обладнання по догляду за ногами і руками з Німеччини.</li></ul><p></p><p>Кожне перукарське крісло, мийка для голови або стильне дзеркало для барбершопа створені руками майстрів, захоплених своєю справою.</p></div>']);
+
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $currency_current = Currency::curCurrency();
+
+        return view('outlet', [
+            // 'ads' => $ads,
+            'languages' => $languages,
+            'sale' => $sale_product,
+            // 'featured' => $featured,
+            'currencies' => $currencies,
+            // 'slides' => json_decode($slides),
+            // 'banners' => json_decode($banners),
+            'categories' => $categories, 
+            'brands' => $brands, 
+            'footer_social' => json_decode($footer_social), 
+            'footer_contacts' => json_decode($footer_contacts), 
+            'currency_current' => $currency_current
+        ]);
+    }
+
+}

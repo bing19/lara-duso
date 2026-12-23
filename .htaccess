@@ -1,0 +1,268 @@
+RewriteEngine on
+RewriteRule ^katalog/dlya-parikmaxerskix/aksessuaryi https://duso.ua/ru/products/barber/aksessuary? [L,R=301]
+RewriteRule ^katalog/dlya-parikmaxerskix/resepshen https://duso.ua/ru/products/barber/resepshn? [L,R=301]
+RewriteRule ^katalog/dlya-parikmaxerskix/rabochie-mesta https://duso.ua/ru/products/barber/rabochie-mesta? [L,R=301]
+RewriteRule ^katalog/dlya-parikmaxerskix/kresla https://duso.ua/ru/products/barber/kresla? [L,R=301]
+RewriteRule ^katalog/dlya-parikmaxerskix/elektricheskoe-oborudovanie https://duso.ua/ru/products/barber/elektricheskoe-oborudovanie? [L,R=301]
+RewriteRule ^katalog/dlya-parikmaxerskix/organizatoryi https://duso.ua/ru/products/barber/organizatory? [L,R=301]
+RewriteRule ^katalog/dlya-parikmaxerskix/mojki https://duso.ua/ru/products/barber/moiki? [L,R=301]
+
+RewriteEngine on
+RewriteRule ^katalog/mebel/telezhki https://duso.ua/ru/products/dlia-kosmetologii/mebel/kosmetologicheskie-telezhki? [L,R=301]
+RewriteRule ^katalog/mebel/kresla-kushetki https://duso.ua/ru/products/dlia-kosmetologii/mebel/kosmetologicheskie-kushetki? [L,R=301]
+
+RewriteEngine on
+RewriteRule ^katalog/dlya-spa-i-wellness/gidromassazhnyie-vannyi https://duso.ua/ru/products/dlia-wellness-spa/gidromassazhnye-vanny? [L,R=301]
+RewriteRule ^katalog/dlya-spa-i-wellness/stoun-terapiya https://duso.ua/ru/products/dlia-wellness-spa/stoun-terapiia? [L,R=301]
+RewriteRule ^katalog/dlya-spa-i-wellness/tajskij-massazh https://duso.ua/ru/products/dlia-wellness-spa/taiskii-massazh? [L,R=301]
+RewriteRule ^katalog/dlya-spa-i-wellness/dushi-affyudzhetyi https://duso.ua/ru/products/dlia-wellness-spa/dushi-affudzhety? [L,R=301]
+
+RewriteEngine on
+RewriteRule ^katalog/dlya-manikyura-i-pedikyura/apparatyi https://duso.ua/ru/products/manicure/apparaty-manicure-pedicure? [L,R=301]
+RewriteRule ^katalog/dlya-manikyura-i-pedikyura/kresla-pedikyurnyie https://duso.ua/ru/products/manicure/furniture/kresla-pedikurnye? [L,R=301]
+RewriteRule ^katalog/dlya-manikyura-i-pedikyura/manikyurnyie-stolyi https://duso.ua/ru/products/manicure/furniture/manikurnye-stoly? [L,R=301]
+
+RewriteEngine on
+RewriteRule ^katalog/solyarii/gorizontalnyie https://duso.ua/ru/products/sunbed/gorizontalnye? [L,R=301]
+RewriteRule ^katalog/solyarii/vertikalnyie https://duso.ua/ru/products/sunbed/vertikalnye? [L,R=301]
+
+RewriteEngine on
+RewriteRule ^obuchenie https://duso.ua/ru/learning? [L,R=301]
+
+RewriteEngine on
+RewriteRule ^oborudovanie/pedikur-oborudovanie/stul-mastera https://duso.ua/ru/products/manicure/furniture/stulia-dlia-masterov-manicure-pedicure? [L,R=301]
+
+#редирект c англ на рус
+RewriteEngine on
+RewriteRule ^en https://duso.ua/ru? [L,R=301]
+
+RewriteEngine on
+RewriteRule ^ua/obladnannya/parikmaxerskoe-oborudovanie/mojki https://duso.ua/ua/products/barber/moiki? [L,R=301]
+RewriteRule ^ua/obladnannya/parikmaxerskoe-oborudovanie/kresla-mastera https://duso.ua/ua/products/barber/kresla? [L,R=301]
+RewriteRule ^ua/obladnannya/kosmetologicheskoe-oborudovanie/ultrazvuk https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/ultrazvuk? [L,R=301]
+
+RewriteEngine on
+RewriteCond %{HTTP_HOST} ^www\.(.*)$
+RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+RewriteEngine on
+RewriteCond %{SERVER_PORT} !^443$
+RewriteRule .* https://%{SERVER_NAME}%{REQUEST_URI} [L,R=301]
+
+RewriteEngine on
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} (.+)/$
+RewriteRule ^ %1 [L,R=301]
+
+RewriteEngine on
+RewriteRule ^$ public/ [L]
+RewriteRule ((?s).*) public/$1 [L]
+
+Redirect 301 /ru/frezyi https://duso.ua/ru
+Redirect 301 /ru/instrumentarij https://duso.ua/ru
+Redirect 301 /ru/prof-materialyi https://duso.ua/ru
+Redirect 301 /shop/elektrooborudovanie/bellflower https://duso.ua/ru
+Redirect 301 /katalog/sterilizacziya-i-dezinfekcziya/uz-mojki/sterilizator-vento-75-heisluftsterilisator https://duso.ua/ru/product/sterilizator-vento-75-heiluftsterilisator
+Redirect 301 /katalog/sterilizacziya-i-dezinfekcziya/avtoklavyi https://duso.ua/ru/product/avtoklav-e9-recorder
+Redirect 301 /katalog/sterilizacziya-i-dezinfekcziya/uz-mojki/kvrvk https://duso.ua/ru/products/desinfection
+Redirect 301 /katalog/sterilizacziya-i-dezinfekcziya/uz-mojki/ultrazvukovoj-sterilizator-podosonic-3 https://duso.ua/ru/products/desinfection
+Redirect 301 /katalog/sterilizacziya-i-dezinfekcziya/uz-mojki https://duso.ua/ru/products/desinfection
+Redirect 301 /katalog/sterilizacziya-i-dezinfekcziya https://duso.ua/ru/products/desinfection
+Redirect 301 /oborudovanie/spa-oborudovanie/gidromassazhnyie-vannyi/ocean-de-luxe https://duso.ua/ru/product/ocean-de-luxe
+Redirect 301 /oborudovanie/kosmetologicheskoe-oborudovanie/smas-lifting/microson-dual https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/hifu-smas
+Redirect 301 /oborudovanie/kosmetologicheskoe-oborudovanie/ultrazvuk/icoone https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/ultrazvuk
+Redirect 301 /oborudovanie/kosmetologicheskoe-oborudovanie/ultrazvuk/tovar-10 https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/ultrazvuk
+Redirect 301 /oborudovanie/nano-texnologii/some-catalog/nano-q https://duso.ua/ru/products/dlia-kosmetologii
+Redirect 301 /oborudovanie/nano-texnologii https://duso.ua/ru/products/dlia-kosmetologii
+Redirect 301 /oborudovanie/pedikur-oborudovanie https://duso.ua/ru/products/manicure
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/focus-dual https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-spa-i-wellness https://duso.ua/ru/products/dlia-wellness-spa
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/beautypot https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/aqua-clean-mini https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/lampyi-lupyi/kopiya-circus https://duso.ua/ru/product/circus
+Redirect 301 /katalog/dlya-kosmetologii/lampyi-lupyi/kopiya-alipes https://duso.ua/ru/products/dlia-kosmetologii/mebel/kosmetologicheskie-lampy-lupy
+Redirect 301 /katalog/dlya-kosmetologii/lampyi-lupyi/kopiya-varioled https://duso.ua/ru/product/varioled
+Redirect 301 /katalog/dlya-kosmetologii/lampyi-lupyi/kopiya-iq-led https://duso.ua/ru/product/iq-led
+Redirect 301 /katalog/dlya-kosmetologii/lampyi-lupyi/kopiya-100lf3evo https://duso.ua/ru/product/100lf3evo
+Redirect 301 /katalog/dlya-kosmetologii/lampyi-lupyi https://duso.ua/ru/products/dlia-kosmetologii/mebel/kosmetologicheskie-lampy-lupy
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/dr-light https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-manikyura-i-pedikyura https://duso.ua/ru/products/manicure
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/spotclear https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/hydrabeauty https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/lazeryi-i-ipl/finexel-evero https://duso.ua/ru/product/finexel-evero
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/subdermalnaya-terapevticheskaya-sistema-cellutec https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/mebel/stulya-dlya-masterov/stul-rabochij-w-1 https://duso.ua/ru/product/stul-rabochii-w1
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/wellspa https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/mebel/stulya-dlya-masterov/stul-rabochij-n3 https://duso.ua/ru/product/stul-rabochii-n3
+Redirect 301 /katalog/mebel/stulya-dlya-masterov/stul-rabochij-n1 https://duso.ua/ru/product/stul-rabochii-n1
+Redirect 301 /katalog/mebel/stulya-dlya-masterov/stul-rabochij-s-6 https://duso.ua/ru/product/stul-rabochii-s6
+Redirect 301 /katalog/mebel/stulya-dlya-masterov/stul-rabochij-s-5 https://duso.ua/ru/product/stul-rabochii-s5
+Redirect 301 /katalog/mebel/stulya-dlya-masterov/stul-rabochij-s-2 https://duso.ua/ru/products/manicure/furniture/stulia-dlia-masterov-manicure-pedicure
+Redirect 301 /katalog/mebel/stulya-dlya-masterov/stul-rabochij-s-1 https://duso.ua/ru/product/stul-rabochii-s1
+Redirect 301 /katalog/mebel/stulya-dlya-masterov/oneida-tsu https://duso.ua/ru/products/manicure/furniture/stulia-dlia-masterov-manicure-pedicure
+Redirect 301 /katalog/dlya-kosmetologii/lazeryi-i-ipl/clear-light-ld808 https://duso.ua/ru/product/clear-light-ld808
+Redirect 301 /katalog/dlya-kosmetologii/lazeryi-i-ipl https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/lazernye-metodiki
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/epn https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/delphia https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/octoline-2 https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/lipozero https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/smartline https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/megason https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/pow https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/iontoson2 https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/duet-rf https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/aqua-clean https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/jetclear-–-sistema-dlya-beskontaktnogo-obrabotki-kozhi-moshhnoj-stru https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/magicpot https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi/magicpolar https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/mebel/stulya-dlya-masterov https://duso.ua/ru/products/manicure/furniture/stulia-dlia-masterov-manicure-pedicure
+Redirect 301 /katalog/dlya-kosmetologii/apparatyi https://duso.ua/ru/products/dlia-kosmetologii/apparaty-dlia-cosmetologii
+Redirect 301 /katalog/dlya-parikmaxerskix https://duso.ua/ru/products/barber
+Redirect 301 /katalog/solyarii https://duso.ua/ru/products/sunbed
+Redirect 301 /katalog/instrumentyi https://duso.ua/ru
+Redirect 301 /katalog/kosmetika https://duso.ua/ru/products/cosmetics
+Redirect 301 /katalog/mebel https://duso.ua/ru/products/dlia-kosmetologii/mebel
+Redirect 301 /katalog/dlya-kosmetologii https://duso.ua/ru/products/dlia-kosmetologii
+Redirect 301 /katalog https://duso.ua/ru
+Redirect 301 /oborudovanie https://duso.ua/ru
+
+Redirect 301 /br-catalog https://duso.ua/ru
+Redirect 301 /obuchenie/administrativnyij-personal/apparatnaya-kosmetologiyaa https://duso.ua/ru/learning
+Redirect 301 /obuchenie/seminaryi-treningi https://duso.ua/ru/learning
+Redirect 301 /akczij https://duso.ua/ru/promo
+Redirect 301 /akczij/gamma-i-bross-promotion https://duso.ua/ru/promo
+Redirect 301 /consulting/kosmetologicheskij-czentr-pod-klyuch https://duso.ua/ru/consulting
+Redirect 301 /consulting/salon-krasotyi-pod-klyuch https://duso.ua/ru/consulting
+Redirect 301 /consulting/spa-salon-pod-klyuch https://duso.ua/ru/consulting
+Redirect 301 /o-kompanii/blog/biznes-–-plan-salona-krasotyi https://duso.ua/ru/blog/biznes-plan-salona-krasoty
+Redirect 301 /o-kompanii/blog/cozdanie-prajsa-dlya-salona-krasotyi https://duso.ua/ru/blog
+Redirect 301 /o-kompanii/blog/dolzhnostnyie-instrukczii-v-salone-krasotyi https://duso.ua/ru/blog/dolzhnostnye-instrukcii-v-salone-krasoty
+Redirect 301 /o-kompanii/blog/vedenie-salonnogo-biznesa https://duso.ua/ru/blog/vedenie-salonnogo-biznesa
+Redirect 301 /o-kompanii/blog https://duso.ua/ru/blog
+Redirect 301 /o-kompanii/kariera/kosmetolog-metodist https://duso.ua/ru/about-us
+Redirect 301 /o-kompanii/kariera/vakansiya-assistent-otdela-marketinga https://duso.ua/ru/about-us
+Redirect 301 /o-kompanii/kariera https://duso.ua/ru/about-us
+Redirect 301 /servis https://duso.ua/ru/service
+
+# Косметика для рук и ног
+Redirect 301 /ru/products/cosmetics/dlia-nog https://baehr.com.ua/catalogue/kosmetika-dlya-nog
+Redirect 301 /ua/products/cosmetics/dlia-nog https://baehr.com.ua/ua/catalogue/kosmetika-dlya-nog
+Redirect 301 /ru/products/cosmetics/dlia-ruk https://baehr.com.ua/catalogue/kosmetika-dlya-ruk
+Redirect 301 /ua/products/cosmetics/dlia-ruk https://baehr.com.ua/ua/catalogue/kosmetika-dlya-ruk
+Redirect 301 /ua/products/cosmetics/kosmetika-dlia-lica https://intraceuticals.in.ua
+Redirect 301 /ru/products/cosmetics/kosmetika-dlia-lica https://intraceuticals.in.ua
+
+#Редиректы UA
+Redirect 301 /ua/obuchenie/administrativnyij-personal/trening-1-ua https://duso.ua/ua/learning
+Redirect 301 /ua/obuchenie/administrativnyij-personal https://duso.ua/ua/learning
+Redirect 301 /ua/obladnannya/spa-oborudovanie/ https://duso.ua/ua/products/dlia-wellness-spa
+Redirect 301 /ua/obladnannya/spa-oborudovanie/dushi-affyudzhetyi https://duso.ua/ua/products/dlia-wellness-spa/dushi-affudzhety
+Redirect 301 /ua/obladnannya/spa-oborudovanie/gidromassazhnyie-vannyi https://duso.ua/ua/products/dlia-wellness-spa/gidromassazhnye-vanny
+Redirect 301 /ua/obladnannya/spa-oborudovanie/massazhnyie-stolyi https://duso.ua/ua/products/dlia-wellness-spa/massazhnye-stoly
+Redirect 301 /ua/obladnannya/spa-oborudovanie/stoun-terapiya https://duso.ua/ua/products/dlia-wellness-spa/stoun-terapiia
+Redirect 301 /ua/obladnannya/parikmaxerskoe-oborudovanie/aksessuaryi https://duso.ua/ua/products/barber/aksessuary
+Redirect 301 /ua/obladnannya/parikmaxerskoe-oborudovanie/elektricheskoe-oborudovanie https://duso.ua/ua/products/barber/elektricheskoe-oborudovanie
+Redirect 301 /ua/obladnannya/parikmaxerskoe-oborudovanie/organizatoryi https://duso.ua/ua/products/barber/organizatory
+Redirect 301 /ua/obladnannya/parikmaxerskoe-oborudovanie/rabochie-mesta https://duso.ua/ua/products/barber/rabochie-mesta
+Redirect 301 /ua/obladnannya/parikmaxerskoe-oborudovanie/resepshen https://duso.ua/ua/products/barber/resepshn
+Redirect 301 /ua/obladnannya/parikmaxerskoe-oborudovanie/ https://duso.ua/ua/products/barber
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/elektroodeyala https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/elektroporacziya https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/elektroporaciia-mikrotoki
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/elektrostimulyacziya https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/endymed https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/epilyacziya-i-koagulyacziya https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/ipl https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/kavitacziya https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/kavitaciia
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/kislorodnaya-terapiya https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/korrekcziya-figuryi https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/kosmetologicheskie-kushetki https://duso.ua/ua/products/dlia-kosmetologii/mebel/kosmetologicheskie-kushetki
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/kosmetologicheskij-kombajn https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/lazeryi https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/lazernye-metodiki
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/mezoterapiya https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/oksimezoterapiia
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/mikrodermobraziya https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/mikrodermabraziia
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/mikrotokovaya-terapiya-mikrotoki https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/nexirurgicheskoe-ustranenie-morshhin https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/pressoterapiya https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/pressoterapiia
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/rf-texnologii https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/radiochastotnaia-terapiia-rf
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie/smas-lifting https://duso.ua/ua/products/dlia-kosmetologii/apparaty-dlia-cosmetologii/hifu-smas
+Redirect 301 /ua/obladnannya/oborudovanie-dlya-pedekyura-i-manikyura/apparatyi-dlya-pedikyura-manikyura https://duso.ua/ua/products/manicure/apparaty-manicure-pedicure
+Redirect 301 /ua/obladnannya/oborudovanie-dlya-pedekyura-i-manikyura/kresla-dlya-mastera https://duso.ua/ua/products/manicure/furniture/stulia-dlia-masterov-manicure-pedicure
+Redirect 301 /ua/obladnannya/oborudovanie-dlya-pedekyura-i-manikyura/manikyurnyie-stolyi https://duso.ua/ua/products/manicure/furniture/manikurnye-stoly
+Redirect 301 /ua/obladnannya/oborudovanie-dlya-pedekyura-i-manikyura/oborudovanie-dlya-spa-pedikyura https://duso.ua/ua/products/manicure
+Redirect 301 /ua/obladnannya/oborudovanie-dlya-pedekyura-i-manikyura/pedikyurnoe-kreslo https://duso.ua/ua/products/manicure/furniture/kresla-pedikurnye
+Redirect 301 /ua/obladnannya/oborudovanie-dlya-pedekyura-i-manikyura/telezhki-dlya-pedikyura https://duso.ua/ua/products/manicure/furniture/telezhki-mebel
+Redirect 301 /ua/obladnannya/oborudovanie-dlya-pedekyura-i-manikyura/vspomogatelnyie-prinadlezhnosti-dlya-pedikyura https://duso.ua/ua/products/manicure
+Redirect 301 /ua/obladnannya/solyarii/gorizontalnyie https://duso.ua/ua/products/sunbed/gorizontalnye
+Redirect 301 /ua/obladnannya/solyarii/vertikalnyie https://duso.ua/ua/products/sunbed/vertikalnye
+Redirect 301 /ua/obuchenie/administrativnyij-personal/trening-2-ua https://duso.ua/ua/learning
+Redirect 301 /ua/obuchenie/administrativnyij-personal/trening-n-ua https://duso.ua/ua/learning
+Redirect 301 /ua/obuchenie/seminaryi-treningi-dlya-masterov/trening-3-ua https://duso.ua/ua/learning
+Redirect 301 /ua/obuchenie/seminaryi-treningi-dlya-masterov/trening-4-en-ua https://duso.ua/ua/learning
+Redirect 301 /ua/obuchenie/shkola-sovremennoj-podologii-baehr/trening-5-ua https://duso.ua/ua/learning
+Redirect 301 /ua/obuchenie/shkola-sovremennoj-podologii-baehr/trening-6-ua https://duso.ua/ua/learning
+Redirect 301 /ua/pro-kompanіyu/blog/statya-1-ua https://duso.ua/ua/blog
+Redirect 301 /ua/pro-kompanіyu/blog/statya-2-ua https://duso.ua/ua/blog
+Redirect 301 /ua/pro-kompanіyu/blog/statya-3-ua https://duso.ua/ua/blog
+Redirect 301 /ua/pro-kompanіyu/blog/statya-4-ua https://duso.ua/ua/blog
+Redirect 301 /ua/vakansiya-assistent-otdela-marketinga https://duso.ua/ua/about-us
+Redirect 301 /ua/consalting/salon-krasi-pd-klyuch https://duso.ua/ua/consulting
+Redirect 301 /ua/obuchenie https://duso.ua/ua/learning
+Redirect 301 /ua/pro-kompanіyu/blog https://duso.ua/ua/blog
+Redirect 301 /ua/obuchenie/shkola-sovremennoj-podologii-baehr https://duso.ua/ua/learning
+Redirect 301 /ua/obuchenie/seminaryi-treningi-dlya-masterov https://duso.ua/ua/learning
+Redirect 301 /ua/obladnannya/solyarii https://duso.ua/ua/products/sunbed
+Redirect 301 /ua/obladnannya/nano-texnologii https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/oborudovanie-dlya-pedekyura-i-manikyura https://duso.ua/ua/products/manicure
+Redirect 301 /ua/obladnannya/instrumentyi https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetika https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/obladnannya/kosmetologicheskoe-oborudovanie https://duso.ua/ua/products/dlia-kosmetologii
+Redirect 301 /ua/br-catalog https://duso.ua/ua
+Redirect 301 /ua/obladnannya https://duso.ua/ua
+Redirect 301 /ua/product/endymed-pro https://endymed.duso.ua
+Redirect 301 /ru/product/endymed-pro https://endymed.duso.ua/ru/
+Redirect 301 /ua/product/endymed-pure https://endymed.duso.ua
+Redirect 301 /ru/product/endymed-pure https://endymed.duso.ua/ru/
+Redirect 301 /ua/product/manipula-intensif https://endymed.duso.ua/manipul-intensif/
+Redirect 301 /ru/product/manipula-intensif https://endymed.duso.ua/ru/manipul-intensif/
+Redirect 301 /ua/product/manipula-fsr-3deep https://endymed.duso.ua/manipul-fsr/
+Redirect 301 /ru/product/manipula-fsr-3deep https://endymed.duso.ua/ru/manipul-fsr/
+Redirect 301 /ua/product/manipula-contour-3deep https://endymed.duso.ua/manipul-contour/
+Redirect 301 /ru/product/manipula-contour-3deep https://endymed.duso.ua/ru/manipul-contour/
+Redirect 301 /ua/product/fokusnaia-nasadka-mini-shaper https://endymed.duso.ua/manipul-mini-shaper/
+Redirect 301 /ru/product/fokusnaia-nasadka-mini-shaper https://endymed.duso.ua/ru/manipul-mini-shaper/
+Redirect 301 /ua/product/manipula-shaper https://endymed.duso.ua/manipul-shaper/
+Redirect 301 /ru/product/manipula-shaper https://endymed.duso.ua/ru/manipul-shaper/
+Redirect 301 /ua/product/manipula-small https://endymed.duso.ua/manipul-small/
+Redirect 301 /ru/product/manipula-small https://endymed.duso.ua/ru/manipul-small/
+Redirect 301 /ua/product/manipula-ifine https://endymed.duso.ua/manipul-ifine/
+Redirect 301 /ru/product/manipula-ifine https://endymed.duso.ua/ru/manipul-ifine/
+Redirect 301 /ua/product/icoone-laser https://icoone.duso.ua/
+Redirect 301 /ru/product/icoone-laser https://icoone.duso.ua/ru/
+Redirect 301 /ua/product/icoone-laser-beauty https://icoone.duso.ua/
+Redirect 301 /ru/product/icoone-laser-beauty https://icoone.duso.ua/ru/
+Redirect 301 /ua/product/icoone-laser-med https://icoone.duso.ua/laser-med/
+Redirect 301 /ru/product/icoone-laser-med https://icoone.duso.ua/ru/laser-med/
+Redirect 301 /ua/product/icoone-BOOSTER https://icoone.duso.ua/icoone-booster/
+Redirect 301 /ru/product/icoone-BOOSTER https://icoone.duso.ua/ru/icoone-booster/
+Redirect 301 /ua/product/syvorotka-clarity-sensitive https://intraceuticals.in.ua/catalog/clarity
+Redirect 301 /ru/product/syvorotka-clarity-sensitive https://intraceuticals.in.ua/ru/catalog/clarity
+Redirect 301 /ua/product/ramfat https://remfat.duso.ua/
+Redirect 301 /ru/product/ramfat https://remfat.duso.ua/
+Redirect 301 /ua/product/rejuvenate https://intraceuticals.in.ua/catalog/rejuvenate
+Redirect 301 /ru/product/rejuvenate https://intraceuticals.in.ua/ru/catalog/rejuvenate
+Redirect 301 /ua/product/syvorotka-opulence https://intraceuticals.in.ua/catalog/opulence
+Redirect 301 /ru/product/syvorotka-opulence https://intraceuticals.in.ua/ru/catalog/opulence
+Redirect 301 /ua/product/syvorotka-atoxelene https://intraceuticals.in.ua/ru/catalog/atoxelene
+Redirect 301 /ru/product/syvorotka-atoxelene https://intraceuticals.in.ua/catalog/atoxelene
+Redirect 301 /ua/product/syvorotka-atoxelene https://intraceuticals.in.ua/catalog/retouch
+Redirect 301 /ru/product/syvorotka-atoxelene https://intraceuticals.in.ua/ru/catalog/retouch
+Redirect 301 /ua/product/hydra-touch-h2 https://hydratouch.duso.ua/
+Redirect 301 /ru/product/hydra-touch-h2 https://hydratouch.duso.ua/
+Redirect 301 /ua/product/coolshaping2 https://coolshaping2.duso.ua/
+Redirect 301 /ru/product/coolshaping2 https://coolshaping2.duso.ua/
+Redirect 301 /ua/product/cm-slim https://cmslim.duso.ua/
+Redirect 301 /ru/product/cm-slim https://cmslim.duso.ua/
+Redirect 301 /ua/product/powershape-2 https://powershape2.bitrix24.site/
+Redirect 301 /ru/product/powershape-2 https://powershape2.bitrix24.site/
+Redirect 301 /ua/outlet https://outlet-beauty.com/ua/g41049696-kosmetologicheskie-apparaty
+Redirect 301 /ru/outlet https://outlet-beauty.com/g41049696-kosmetologicheskie-apparaty
