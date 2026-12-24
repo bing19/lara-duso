@@ -65,7 +65,7 @@
 							<div class="product__rating-stars">
 								<div class="rating">
 									<div class="rating__body">
-										@for($i = 1; $i <= round($product->rating, 0); $i++)
+										@for($i = 1; $i <= round($reviewSummary['rating'], 0); $i++)
 										<svg class="rating__star rating__star--active" width="13px" height="12px">
 											<g class="rating__fill">
 												<use xlink:href="/images/sprite.svg#star-normal"></use>
@@ -76,7 +76,7 @@
 										</svg>
 										@endfor
 
-										@for($a = 1; $a <= 5-round($product->rating, 0); $a++)
+										@for($a = 1; $a <= 5-round($reviewSummary['rating'], 0); $a++)
 										<svg class="rating__star rating__star--active" width="13px" height="12px">
 											<g class="rating__fill" style="color: #ccc;fill: #ccc;">
 												<use xlink:href="/images/sprite.svg#star-normal"></use>
@@ -91,13 +91,7 @@
 							</div>
 							<div class="product__rating-legend">
 								<a href="#tab-reviews" onclick="checkTabsActive('tab-reviews')">
-									@if(substr($product->reviewCount, -1) == 1)
-										{{ $product->reviewCount }} @lang('a.reviews1')
-									@elseif(substr($product->reviewCount, -1) > 1 && substr($product->reviewCount, -1) < 5)
-										{{ $product->reviewCount }} @lang('a.reviews4')
-									@else
-										{{ $product->reviewCount }} @lang('a.reviews')
-									@endif
+															{{ $reviewSummary['count'] }} {{ $reviewSummary['label'] }}
 								</a>
 							</div>
 						</div>
@@ -356,7 +350,7 @@
 									<div class="product__rating-stars">
 										<div class="rating">
 											<div class="rating__body">
-												@for($i = 1; $i <= round($product->rating, 0); $i++)
+													@for($i = 1; $i <= round($reviewSummary['rating'], 0); $i++)
 												<svg class="rating__star rating__star--active" width="13px" height="12px">
 													<g class="rating__fill">
 														<use xlink:href="/images/sprite.svg#star-normal"></use>
@@ -367,7 +361,7 @@
 												</svg>
 												@endfor
 
-												@for($a = 1; $a <= 5-round($product->rating, 0); $a++)
+													@for($a = 1; $a <= 5-round($reviewSummary['rating'], 0); $a++)
 												<svg class="rating__star rating__star--active" width="13px" height="12px">
 													<g class="rating__fill" style="color: #ccc;fill: #ccc;">
 														<use xlink:href="/images/sprite.svg#star-normal"></use>
@@ -544,7 +538,7 @@
 									<div class="product__rating-stars">
 										<div class="rating">
 											<div class="rating__body">
-												@for($i = 1; $i <= round($product->rating, 0); $i++)
+													@for($i = 1; $i <= round($reviewSummary['rating'], 0); $i++)
 												<svg class="rating__star rating__star--active" width="13px" height="12px">
 													<g class="rating__fill">
 														<use xlink:href="/images/sprite.svg#star-normal"></use>
@@ -555,7 +549,7 @@
 												</svg>
 												@endfor
 
-												@for($a = 1; $a <= 5-round($product->rating, 0); $a++)
+													@for($a = 1; $a <= 5-round($reviewSummary['rating'], 0); $a++)
 												<svg class="rating__star rating__star--active" width="13px" height="12px">
 													<g class="rating__fill" style="color: #ccc;fill: #ccc;">
 														<use xlink:href="/images/sprite.svg#star-normal"></use>

@@ -143,6 +143,7 @@ class MainController extends Controller
             ->value('option_value');
 
         $currency_current = Currency::curCurrency();
+        $reviewSummary = self::reviewSummary($comments);
 
         $brandName = DB::table('brands_translations')
             ->where('brand_id', $product->brand_id)
@@ -210,7 +211,8 @@ class MainController extends Controller
                 'hreflang' => $hreflang,
                 'productAvailability' => $availability['schema'],
                 'productAvailabilityLabel' => $availability['label'],
-                'productAvailabilityClass' => $availability['class']
+                'productAvailabilityClass' => $availability['class'],
+                'reviewSummary' => $reviewSummary
             ]);
         }
 
@@ -229,8 +231,42 @@ class MainController extends Controller
             'productJsonLd' => $productJsonLd,
             'productAvailability' => $availability['schema'],
             'productAvailabilityLabel' => $availability['label'],
-            'productAvailabilityClass' => $availability['class']
+            'productAvailabilityClass' => $availability['class'],
+            'reviewSummary' => $reviewSummary
         ]);
+    }
+
+    private static function reviewSummary($comments)
+    {
+        $ratingTotal = 0;
+        $reviewCount = 0;
+
+        foreach ($comments as $comment) {
+            $stars = filter_var($comment->stars, FILTER_VALIDATE_FLOAT);
+
+            if ($stars === false || $stars < 1 || $stars > 5) {
+                continue;
+            }
+
+            $ratingTotal += (float) $stars;
+            $reviewCount++;
+        }
+
+        if ($reviewCount === 0) {
+            $reviewLabel = __('a.reviews');
+        } elseif ($reviewCount % 10 === 1 && $reviewCount % 100 !== 11) {
+            $reviewLabel = __('a.reviews1');
+        } elseif ($reviewCount % 10 >= 2 && $reviewCount % 10 <= 4 && ($reviewCount % 100 < 10 || $reviewCount % 100 >= 20)) {
+            $reviewLabel = __('a.reviews4');
+        } else {
+            $reviewLabel = __('a.reviews');
+        }
+
+        return [
+            'rating' => $reviewCount > 0 ? round($ratingTotal / $reviewCount, 1) : 0,
+            'count' => $reviewCount,
+            'label' => $reviewLabel
+        ];
     }
 
     private static function productJsonLd($product, $comments, $brandName, $categoryName, $url, $currency, $availability)
