@@ -75,8 +75,8 @@ Route::group(['prefix' => App\Http\Middleware\LocaleMiddleware::getLocale()], fu
 	Route::post('/check-compare/{tkn}', 'MainController@checkCompares');
 	Route::post('/compare/{tkn}', 'MainController@prodCompare');
 	Route::post('/deals/new', 'MainController@newDeal');
-	Route::post('/add-comment', 'MainController@newComment');
-	Route::post('/rate', 'MainController@newRate');
+	Route::post('/add-comment', 'MainController@newComment')->middleware('throttle:5,10');
+	Route::post('/rate', 'MainController@newRate')->middleware('throttle:10,10');
 	Route::post('/subscribe', 'MainController@subscribe');
 	Route::post('/get-sub-cats-mobile', 'MainController@getSubCatsById');
 	Route::post('/live-search/{request}', 'MainController@liveSearch');

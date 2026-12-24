@@ -471,15 +471,20 @@ function newComment()
 			text: $('#review-text').val(),
 			stars: $('#starts-review').val(),
 			p: $('#new-comment input[name="p"]').val(),
-			type: $('#new-comment input[name="type"]').val()
+			type: $('#new-comment input[name="type"]').val(),
+			website: $('#review-website').val()
 		}).done(function(d){
-			$('#new-comment .alert').html(d);
+			var message = d && d.message ? d.message : d;
+			$('#new-comment .alert').html(message);
 			$('#new-comment .alert').show();
 			$('#review-author').val('');
 			$('#review-email').val('');
 			$('#review-text').val('');
 			$('#review-email').css('border', '1px solid #ced4da');
 			$('#review-author').css('border', '1px solid #ced4da');
+		}).fail(function(){
+			$('#new-comment .alert').html($('#token').attr('review-invalid') || 'Ошибка отправки отзыва');
+			$('#new-comment .alert').show();
 		});
 	}else{
 		$('#review-email').css('border', '1px solid #cc3333');
@@ -497,13 +502,16 @@ function newRate()
 			text: $('#rate-text').val(),
 			stars: $('#starts-rate').val(),
 			p: $('#new-comment input[name="p"]').val(),
-			type: $('#new-comment input[name="type"]').val()
+			type: $('#new-comment input[name="type"]').val(),
+			website: $('#review-website').val()
 		}).done(function(d){
 			$('#rate-send').css('color', 'green');
 			setTimeout(function(){
 				$('#rate-send').remove();
 			}, 800)
 			$('#rate-send').attr('data-sent', 'sent');
+		}).fail(function(){
+			$('#rate-send').css('color', '#cc3333');
 		});
 	}
 }

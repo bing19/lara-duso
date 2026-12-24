@@ -1,7 +1,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="format-detection" content="telephone=no">
-<meta id="token" content="{{ csrf_token() }}" locale="{{ App::getLocale() }}" login-err="@lang('a.data_incorrect')" currency="{{ strtoupper($currency_current) }}" tthanks="@lang('a.tthanks')" terror="@lang('a.terror')">
+<meta id="token" content="{{ csrf_token() }}" locale="{{ App::getLocale() }}" login-err="@lang('a.data_incorrect')" currency="{{ strtoupper($currency_current) }}" tthanks="@lang('a.tthanks')" terror="@lang('a.terror')" review-invalid="@lang('a.review_invalid')">
 <link rel="icon" href="/images/favicon.png" type="image/png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:400,400i,500,500i,700,700i">
 <link rel="stylesheet" href="/vendor/bootstrap-4.2.1/css/bootstrap.min.css">

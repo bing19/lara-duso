@@ -493,6 +493,10 @@
 											<h3 class="reviews-view__header m-0">@lang('a.comment_create')</h3>
 											<div class="mb-4">@lang('a.comment_create_d')</div>
 											@csrf
+											<div class="d-none" aria-hidden="true">
+												<label for="review-website">Website</label>
+												<input type="text" id="review-website" name="website" tabindex="-1" autocomplete="off" value="">
+											</div>
 											<input type="hidden" name="p" value="{{ $product->link }}">
 											<input type="hidden" name="type" value="product">
 											<input type="hidden" name="stars" id="starts-review" value="5">

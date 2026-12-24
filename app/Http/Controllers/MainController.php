@@ -12,6 +12,7 @@ use App\Category;
 use App\Product;
 use App\Brand;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use App\Mail\UserRedisteredEmail;
 use App\Mail\OrderSubmitedEmail;
@@ -109,7 +110,6 @@ class MainController extends Controller
         $comments = DB::table('comments')
             ->where('created_for', 'product')
             ->where('link', $slug)
-            ->whereNotNull('user_email')
             ->whereNotNull('user_name')
             ->where('user_name', '<>', '')
             ->whereNotNull('message')
@@ -121,6 +121,8 @@ class MainController extends Controller
         if ($product == null) {
             return abort(404);
         }
+
+        session([$this->reviewSessionKey($slug) => time()]);
         
         $newcount = $product->views_count + 1;
         DB::table('products')
@@ -463,7 +465,91 @@ class MainController extends Controller
             'class' => $class
         ];
     }
-    
+
+    private function rejectReview()
+    {
+        return response()->json(['message' => __('a.review_invalid')], 422);
+    }
+
+    private function normalizeReviewText($text)
+    {
+        $original = trim((string) $text);
+        $normalized = preg_replace('/\s+/u', ' ', $original);
+
+        return $normalized === null ? $original : $normalized;
+    }
+
+    private function reviewSessionKey($slug)
+    {
+        return 'product_review_started_' . hash('sha256', (string) $slug);
+    }
+
+    private function reviewIsTooFast($slug)
+    {
+        $startedAt = session()->get($this->reviewSessionKey($slug));
+
+        // If the page was served from a full-page cache, there may be no session
+        // marker. In that case the other server-side checks still apply.
+        if ($startedAt === null) {
+            return false;
+        }
+
+        $elapsed = time() - (int) $startedAt;
+
+        return $elapsed >= 0 && $elapsed < 2;
+    }
+
+    private function productCanReceiveReview($slug)
+    {
+        return DB::table('products')
+            ->where('link', $slug)
+            ->where('source', 'like', '%"duso"%')
+            ->where('is_active', true)
+            ->exists();
+    }
+
+    private function reviewIsDuplicate($slug, $email, $text)
+    {
+        return DB::table('comments')
+            ->where('created_for', 'product')
+            ->where('link', $slug)
+            ->where('user_email', $email)
+            ->where('message', $text)
+            ->where('created_at', '>=', now()->subDay())
+            ->exists();
+    }
+
+    private function isSpamReview(array $data)
+    {
+        $text = $this->normalizeReviewText($data['text'] ?? '');
+        $haystack = strtolower(trim(implode(' ', [
+            (string) ($data['author'] ?? ''),
+            (string) ($data['email'] ?? ''),
+            $text
+        ])));
+
+        $patterns = [
+            '/\b(?:pg_sleep|sleep|waitfor\s+delay|dbms_pipe|receive_message|benchmark|load_file)\b/i',
+            '/\b(?:union\s+select|select\s+.{0,100}\s+from|insert\s+into|update\s+\w+\s+set|delete\s+from|drop\s+table)\b/is',
+            '/(?:--|\/\*|\*\/|#)/',
+            '/\b(?:xor|and|or)\s*(?:\(|\d+\s*[=+\-])/i'
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $haystack)) {
+                return true;
+            }
+        }
+
+        if (preg_match_all('/(?:https?:\/\/|www\.)/i', $haystack) > 1) {
+            return true;
+        }
+
+        $compactText = preg_replace('/[^\p{L}\p{N}]+/u', '', $text);
+
+        return $compactText !== '' && preg_match('/^(.)\1{7,}$/u', $compactText);
+    }
+
     public function catalog(Request $request, $category = '', $child = '', $lvl3 = '')
     {
         if ($lvl3 !== '') {
@@ -532,16 +618,47 @@ class MainController extends Controller
 
     public function newComment(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'type' => 'required|in:product',
+            'p' => 'required|string|max:125',
+            'author' => 'required|string|max:55',
+            'email' => 'required|string|max:125',
+            'text' => 'required|string|min:10|max:1255',
+            'stars' => 'required|integer|min:1|max:5',
+            'website' => 'nullable|string|max:255'
+        ]);
+
+        if ($validator->fails()) {
+            return $this->rejectReview();
+        }
+
+        $data = $validator->validated();
+        $data['author'] = trim($data['author']);
+        $data['email'] = strtolower(trim($data['email']));
+        $data['text'] = $this->normalizeReviewText($data['text']);
+
+        if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+            return $this->rejectReview();
+        }
+
+        if (!empty($data['website'])
+            || $this->reviewIsTooFast($data['p'])
+            || $this->isSpamReview($data)
+            || !$this->productCanReceiveReview($data['p'])
+            || $this->reviewIsDuplicate($data['p'], $data['email'], $data['text'])) {
+            return $this->rejectReview();
+        }
+
         DB::table('comments')->insert([
-            'created_at' => date('Y-m-d h:i:s'),
-            'created_for' => $request->input('type'),
+            'created_at' => date('Y-m-d H:i:s'),
+            'created_for' => 'product',
             'parent_id' => 0,
-            'stars' => $request->input('stars') ?? 5,
+            'stars' => $data['stars'],
             'by_user_id' => Auth::user()->id ?? 0,
-            'user_name' => $request->input('author'),
-            'user_email' => $request->input('email'),
-            'message' => $request->input('text'),
-            'link' => $request->input('p'),
+            'user_name' => $data['author'],
+            'user_email' => $data['email'],
+            'message' => $data['text'],
+            'link' => $data['p'],
             'is_active' => (\Auth::check() ? (Auth::user()->role == 'admin' ? 1 : 0) : 0),
         ]);
         
@@ -561,13 +678,33 @@ class MainController extends Controller
 
     public function newRate(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'type' => 'required|in:product',
+            'p' => 'required|string|max:125',
+            'stars' => 'required|integer|min:1|max:5',
+            'website' => 'nullable|string|max:255'
+        ]);
+
+        if ($validator->fails()) {
+            return $this->rejectReview();
+        }
+
+        $data = $validator->validated();
+
+        if (!empty($data['website'])
+            || $this->reviewIsTooFast($data['p'])
+            || $this->isSpamReview($request->all())
+            || !$this->productCanReceiveReview($data['p'])) {
+            return $this->rejectReview();
+        }
+
         DB::table('comments')->insert([
-            'created_at' => date('Y-m-d h:i:s'),
-            'created_for' => $request->input('type'),
+            'created_at' => date('Y-m-d H:i:s'),
+            'created_for' => 'product',
             'parent_id' => 0,
-            'stars' => $request->input('stars') ?? 5,
+            'stars' => $data['stars'],
             'by_user_id' => Auth::user()->id ?? 0,
-            'link' => $request->input('p'),
+            'link' => $data['p'],
             'is_active' => (\Auth::check() ? (Auth::user()->role == 'admin' ? 1 : 0) : 0),
         ]);
         
