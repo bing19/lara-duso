@@ -14,53 +14,7 @@
 	<meta property="og:image:width" content="1024">
 	<meta property="og:image:height" content="768">
 	<script type="application/ld+json">
-	{
-		"@context": "http://schema.org",
-		"@type": "Product",
-		"aggregateRating": {
-			"@type": "AggregateRating",
-			"ratingValue": "{{$product->rating}}",
-			"reviewCount": "{{$product->reviewCount}}"
-		},
-		"name": "{{$product->title}}",
-		"description": "{{mb_substr(strip_tags($product->full_descr),0,200,'UTF-8')}}",
-		"image": "{{env('APP_URL')}}/{{ $product->avatar_cube }}",
-		"category": "{{ DB::table('categories_translations')->where('lang', App::getLocale())->where('category_id', array_reverse(json_decode($product->categories))[0])->value('name') }}",
-		"brand": "{{ $brand }}",
-		"sku": "{{$product->title}}",
-		"gtin12": "{{$product->title}}",
-		"gtin8": "{{$product->title}}",
-		"productID": "{{$product->link}}",
-		"offers": {
-			"@type": "Offer",
-			"url": "{{\Request::url()}}",
-			"availability": "http://schema.org/InStock",
-			"price": "{{$product->price}}",
-			"priceValidUntil": "{{ date('Y-m-d', strtotime($product->created_at . " + 365 day")) }}",
-			"priceCurrency": "@lang('a.check_the_price')"
-		},
-
-		@if(!$comments->isEmpty())
-			@php $numItems = count($comments); @endphp
-			"review": [
-			@foreach($comments as $k => $comment)
-				{
-					"@type": "Review",
-					"author": "{{ $comment->user_name }}",
-					"datePublished": "{{ Carbon\Carbon::parse($comment->created_at)->format('Y-m-d') }}",
-					"description": "{{ $comment->message }}",
-					"name": "@lang('a.comment_from') {{ $comment->user_name }}",
-					"reviewRating": {
-						"@type": "Rating",
-						"bestRating": "5",
-						"ratingValue": "{{$comment->stars}}",
-						"worstRating": "1"
-					}
-				} @if($k+1 !== $numItems) {{','}} @endif
-			@endforeach
-	  	]
-		@endif
-	}
+	{!! json_encode($productJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_PRESERVE_ZERO_FRACTION) !!}
 	</script>
 @endsection
 @section('content')
@@ -205,7 +159,7 @@
 						<ul class="product__meta">
 							<li class="product__meta-availability">
 								@lang('a.product_availability'): 
-								<span class="text-success">@lang('a.product_onstock')</span>
+								<span class="{{ $productAvailabilityClass }}">{{ $productAvailabilityLabel }}</span>
 							</li>
 							<li>
 								@lang('a.product_brand'): 
@@ -220,7 +174,7 @@
 							
 					<div class="product__sidebar">
 						<div class="product__availability">
-							@lang('a.product_availability'): <span class="text-success">@lang('a.product_onstock')</span>
+							@lang('a.product_availability'): <span class="{{ $productAvailabilityClass }}">{{ $productAvailabilityLabel }}</span>
 						</div>
 						<div class="product__prices">
 							@php $prica_array = []; @endphp  <!-- 99,81 -->
@@ -455,7 +409,7 @@
 													<ul style="font-size: 13px;padding: 0;list-style: none;font-weight: 300;">
 														<li class="product__meta-availability">
 															<strong>@lang('a.product_availability'):</strong>
-															<span class="text-success">@lang('a.product_onstock')</span>
+																	<span class="{{ $productAvailabilityClass }}">{{ $productAvailabilityLabel }}</span>
 														</li>
 														<li><strong>@lang('a.product_brand'):</strong> <a href="/{{App::getLocale()}}/products?brand={{ strtolower($brand) }}">{{$brand}}</a></li>
 														<li><strong>@lang('a.product_sku'):</strong> {{ $product->title }}</li>
@@ -643,7 +597,7 @@
 													<ul style="font-size: 13px;padding: 0;list-style: none;font-weight: 300;">
 														<li class="product__meta-availability">
 															<strong>@lang('a.product_availability'):</strong>
-															<span class="text-success">@lang('a.product_onstock')</span>
+																	<span class="{{ $productAvailabilityClass }}">{{ $productAvailabilityLabel }}</span>
 														</li>
 														<li><strong>@lang('a.product_brand'):</strong> <a href="/{{App::getLocale()}}/products?brand={{ strtolower($brand) }}">{{$brand}}</a></li>
 														<li><strong>@lang('a.product_sku'):</strong> {{ $product->title }}</li>

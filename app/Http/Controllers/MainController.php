@@ -110,8 +110,13 @@ class MainController extends Controller
             ->where('created_for', 'product')
             ->where('link', $slug)
             ->whereNotNull('user_email')
+            ->whereNotNull('user_name')
+            ->where('user_name', '<>', '')
+            ->whereNotNull('message')
+            ->where('message', '<>', '')
             ->where('is_active', true)
-            ->limit(30)->get();
+            ->orderBy('created_at', 'desc')
+            ->get();
         
         if ($product == null) {
             return abort(404);
@@ -138,6 +143,32 @@ class MainController extends Controller
             ->value('option_value');
 
         $currency_current = Currency::curCurrency();
+
+        $brandName = DB::table('brands_translations')
+            ->where('brand_id', $product->brand_id)
+            ->where('lang', App::getLocale())
+            ->value('name');
+
+        $categoryName = null;
+        $categoryIds = json_decode($product->categories, true);
+        if (is_array($categoryIds) && !empty($categoryIds)) {
+            $categoryId = end($categoryIds);
+            $categoryName = DB::table('categories_translations')
+                ->where('lang', App::getLocale())
+                ->where('category_id', $categoryId)
+                ->value('name');
+        }
+
+        $availability = self::productAvailability($product);
+        $productJsonLd = self::productJsonLd(
+            $product,
+            $comments,
+            $brandName,
+            $categoryName,
+            \Request::url(),
+            $currency_current,
+            $availability['schema']
+        );
 
         $hreflang = [];
         $currentPath = \Request::path();           // например: ru/product/nazvanie-tovara
@@ -176,7 +207,10 @@ class MainController extends Controller
                 'footer_social' => json_decode($footer_social), 
                 'footer_contacts' => json_decode($footer_contacts), 
                 'currency_current' => $currency_current,
-                'hreflang' => $hreflang
+                'hreflang' => $hreflang,
+                'productAvailability' => $availability['schema'],
+                'productAvailabilityLabel' => $availability['label'],
+                'productAvailabilityClass' => $availability['class']
             ]);
         }
 
@@ -191,8 +225,207 @@ class MainController extends Controller
             'footer_social' => json_decode($footer_social), 
             'footer_contacts' => json_decode($footer_contacts), 
             'currency_current' => $currency_current,
-            'hreflang' => $hreflang
+            'hreflang' => $hreflang,
+            'productJsonLd' => $productJsonLd,
+            'productAvailability' => $availability['schema'],
+            'productAvailabilityLabel' => $availability['label'],
+            'productAvailabilityClass' => $availability['class']
         ]);
+    }
+
+    private static function productJsonLd($product, $comments, $brandName, $categoryName, $url, $currency, $availability)
+    {
+        $siteUrl = rtrim(env('APP_URL', \Request::getSchemeAndHttpHost()), '/');
+        $productImage = trim((string) $product->avatar_cube);
+
+        if ($productImage !== '' && !preg_match('/^https?:\/\//i', $productImage)) {
+            $productImage = $siteUrl . '/' . ltrim($productImage, '/');
+        }
+
+        $description = trim(strip_tags((string) ($product->full_descr ?: $product->short_descr)));
+        $schema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => (string) $product->title,
+            'url' => $url
+        ];
+
+        if ($description !== '') {
+            $schema['description'] = mb_substr($description, 0, 200, 'UTF-8');
+        }
+
+        if ($productImage !== '') {
+            $schema['image'] = $productImage;
+        }
+
+        if (!empty($categoryName)) {
+            $schema['category'] = $categoryName;
+        }
+
+        if (!empty($brandName)) {
+            $schema['brand'] = [
+                '@type' => 'Brand',
+                'name' => $brandName
+            ];
+        }
+
+        $sku = null;
+        foreach (['sku', 'article', 'vendor_code'] as $field) {
+            if (isset($product->{$field}) && trim((string) $product->{$field}) !== '') {
+                $sku = trim((string) $product->{$field});
+                break;
+            }
+        }
+
+        // The current storefront uses the product title as its visible article.
+        if ($sku === null && trim((string) $product->title) !== '') {
+            $sku = trim((string) $product->title);
+        }
+
+        if ($sku !== null) {
+            $schema['sku'] = $sku;
+        }
+
+        if (!empty($product->link)) {
+            $schema['productID'] = (string) $product->link;
+        }
+
+        $price = null;
+        foreach (['special_price', 'price'] as $field) {
+            if (isset($product->{$field}) && is_numeric($product->{$field}) && (float) $product->{$field} > 0) {
+                $price = (float) $product->{$field};
+                break;
+            }
+        }
+
+        if ($price !== null) {
+            $currencyCode = strtoupper(trim((string) $currency));
+            if (!preg_match('/^[A-Z]{3}$/', $currencyCode)) {
+                $currencyCode = 'EUR';
+            }
+
+            $schema['offers'] = [
+                '@type' => 'Offer',
+                'url' => $url,
+                'availability' => $availability,
+                'price' => $price,
+                'priceCurrency' => $currencyCode,
+                'seller' => [
+                    '@type' => 'Organization',
+                    '@id' => $siteUrl . '#organization',
+                    'name' => env('APP_NAME', 'DUSO'),
+                    'url' => $siteUrl . '/'
+                ]
+            ];
+        }
+
+        $reviews = [];
+        $ratingTotal = 0;
+
+        foreach ($comments as $comment) {
+            $stars = filter_var($comment->stars, FILTER_VALIDATE_FLOAT);
+            $author = trim(strip_tags((string) $comment->user_name));
+            $body = trim(strip_tags((string) $comment->message));
+
+            if ($stars === false || $stars < 1 || $stars > 5 || $author === '' || $body === '') {
+                continue;
+            }
+
+            $review = [
+                '@type' => 'Review',
+                'author' => [
+                    '@type' => 'Person',
+                    'name' => $author
+                ],
+                'reviewBody' => $body,
+                'reviewRating' => [
+                    '@type' => 'Rating',
+                    'ratingValue' => (float) $stars,
+                    'bestRating' => 5,
+                    'worstRating' => 1
+                ]
+            ];
+
+            if (!empty($comment->created_at)) {
+                try {
+                    $review['datePublished'] = \Carbon\Carbon::parse($comment->created_at)->format('Y-m-d');
+                } catch (\Exception $exception) {
+                    // Keep the review valid without datePublished if stored data is malformed.
+                }
+            }
+
+            $reviews[] = $review;
+            $ratingTotal += (float) $stars;
+        }
+
+        if (!empty($reviews)) {
+            $schema['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => round($ratingTotal / count($reviews), 1),
+                'reviewCount' => count($reviews),
+                'bestRating' => 5,
+                'worstRating' => 1
+            ];
+            $schema['review'] = $reviews;
+        }
+
+        return $schema;
+    }
+
+    private static function productAvailability($product)
+    {
+        $rawAvailability = null;
+        $rawAvailabilityField = null;
+
+        foreach (['stock_status', 'availability_status', 'availability', 'is_in_stock', 'in_stock', 'stock_quantity', 'quantity'] as $field) {
+            if (isset($product->{$field}) && $product->{$field} !== '') {
+                $rawAvailability = $product->{$field};
+                $rawAvailabilityField = $field;
+                break;
+            }
+        }
+
+        if (is_bool($rawAvailability)) {
+            $rawAvailability = $rawAvailability ? 'InStock' : 'OutOfStock';
+        } elseif (is_numeric($rawAvailability) && in_array($rawAvailabilityField, ['stock_quantity', 'quantity', 'is_in_stock', 'in_stock'], true)) {
+            $rawAvailability = ((float) $rawAvailability > 0) ? 'InStock' : 'OutOfStock';
+        }
+
+        $normalized = strtolower(trim((string) $rawAvailability));
+        $normalized = preg_replace('/^https?:\/\/schema\.org\//', '', $normalized);
+        $normalized = preg_replace('/[^a-z0-9]+/', '', $normalized);
+
+        $map = [
+            'instock' => 'InStock',
+            'available' => 'InStock',
+            'outofstock' => 'OutOfStock',
+            'soldout' => 'OutOfStock',
+            'preorder' => 'PreOrder',
+            'presale' => 'PreOrder',
+            'backorder' => 'BackOrder',
+            'limitedavailability' => 'LimitedAvailability',
+            'discontinued' => 'Discontinued'
+        ];
+
+        // Until a stock status is populated in the catalog, preserve the current
+        // storefront state, which displays the product as available.
+        $status = isset($map[$normalized]) ? $map[$normalized] : 'InStock';
+        $labelKey = 'a.product_onstock';
+        $class = 'text-success';
+
+        if ($status === 'OutOfStock' || $status === 'SoldOut' || $status === 'Discontinued') {
+            $labelKey = 'a.product_outofstock';
+            $class = 'text-danger';
+        } elseif ($status === 'PreOrder' || $status === 'BackOrder') {
+            $labelKey = 'a.product_orderstock';
+            $class = 'text-warning';
+        }
+
+        return [
+            'schema' => 'https://schema.org/' . $status,
+            'label' => __($labelKey),
+            'class' => $class
+        ];
     }
     
     public function catalog(Request $request, $category = '', $child = '', $lvl3 = '')
