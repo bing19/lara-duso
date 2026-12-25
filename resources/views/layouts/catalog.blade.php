@@ -4,7 +4,11 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() === 'ua' ? 'uk' : app()->getLocale() }}" dir="ltr">
 <head>
-    <title>@yield('title'){{ env('APP_NAME') }} - @lang('a.tagline')</title>
+    @hasSection('page_title')
+        <title>@yield('page_title')</title>
+    @else
+        <title>@yield('title'){{ env('APP_NAME') }} - @lang('a.tagline')</title>
+    @endif
     @yield('meta')
     @include('layouts.inc.head')
     <style type="text/css">

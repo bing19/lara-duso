@@ -1,10 +1,13 @@
 @extends('layouts.catalog')
 
-@section('title') @lang('a.foryour_business') - @endsection
+@section('page_title') @lang('a.main_meta_title') @endsection
 
 @section('meta')
+    <meta name="description" content="{{ __('a.main_meta_description') }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ env('APP_NAME') }} - @lang('a.tagline')"/>
+    <meta property="og:title" content="{{ __('a.main_meta_title') }}">
+    <meta property="og:description" content="{{ __('a.main_meta_description') }}">
     <meta property="og:url" content="{{ env('APP_URL') }}"/>
     <meta property="og:locale" content="{{ (app()->getLocale() =='ru' ? 'ru_RU' : 'uk_UA') }}">
     <meta property="og:image" content="/images/og-logo.jpg"/>

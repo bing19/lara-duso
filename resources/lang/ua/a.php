@@ -46,6 +46,8 @@ return [
     'photo' => 'Фото',
     'tagline' => 'Створюємо beauty-бізнес для вас',
     'main_home_heading' => 'DUSO — офіційний дистриб’ютор косметологічного обладанная в Україні',
+    'main_meta_title' => 'DUSO — офіційний дистриб’ютор icoone, Endymed, ES Global, Gamma & Bross, Gharieni, Intraceuticals в Україні',
+    'main_meta_description' => 'Професійне косметологічне, SPA та лазерне обладнання для салонів краси в Україні. Офіційний дистриб’ютор icoone, Endymed, ES Global, Gamma & Bross, Gharieni та Intraceuticals.',
     'search_placeholder' => 'Більш ніж 10,000 товарів для Вашого beauty-бізнесу',
     'country_expl1' => '*Вибір міста допоможе надати актуальну інформацію про наявність товару, його ціни і способів доставки в вашому місті!',
     'country_expl2' => 'Це допоможе зберегти більше вільного часу для вас!',
