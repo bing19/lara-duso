@@ -29,6 +29,24 @@
                           </a>
                           <meta itemprop="position" content="2" />
                         </li>
+                    @elseif($by == 'brand')
+                        <li class="breadcrumb-item"
+                        itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                            <a itemprop="item" href="/{{App::getLocale()}}">
+                              <span itemprop="name">@lang('a.catalog') {{ env('APP_NAME') }}</span>
+                            </a>
+                            <meta itemprop="position" content="1" />
+                            <svg class="breadcrumb-arrow" width="6px" height="9px">
+                                <use xlink:href="/images/sprite.svg#arrow-rounded-right-6x9"></use>
+                            </svg>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page"
+                        itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">
+                            <a itemprop="item">
+                              <span itemprop="name">{{ $lnk }}</span>
+                            </a>
+                            <meta itemprop="position" content="2" />
+                        </li>
                     @elseif($by == 'post')
                         <li class="breadcrumb-item"
                         itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem">

@@ -271,6 +271,115 @@ class MainController extends Controller
         ];
     }
 
+    private static function brandJsonLd($brand, $catalog, $url)
+    {
+        $siteUrl = rtrim(env('APP_URL', \Request::getSchemeAndHttpHost()), '/');
+        $brandUrl = rtrim($url, '/');
+        $brandId = $brandUrl . '#brand';
+        $pageId = $brandUrl . '#webpage';
+        $breadcrumbId = $brandUrl . '#breadcrumb';
+        $language = App::getLocale() === 'ru' ? 'ru-RU' : 'uk-UA';
+        $description = trim(strip_tags((string) ($brand->full_descr ?: $brand->short_descr)));
+        $description = trim(preg_replace('/\s+/u', ' ', html_entity_decode($description, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+        $brandData = [
+            '@type' => 'Brand',
+            '@id' => $brandId,
+            'name' => (string) $brand->name,
+            'url' => $brandUrl,
+            'mainEntityOfPage' => [
+                '@id' => $pageId
+            ]
+        ];
+
+        if ($description !== '') {
+            $brandData['description'] = $description;
+        }
+
+        $brandImage = trim((string) $brand->brand_avatar);
+        if ($brandImage !== '') {
+            if (!preg_match('/^https?:\/\//i', $brandImage)) {
+                $brandImage = $siteUrl . '/' . ltrim($brandImage, '/');
+            }
+
+            $brandData['logo'] = $brandImage;
+        }
+
+        $pageData = [
+            '@type' => 'CollectionPage',
+            '@id' => $pageId,
+            'url' => $brandUrl,
+            'name' => (string) $brand->name,
+            'inLanguage' => $language,
+            'about' => [
+                '@id' => $brandId
+            ],
+            'mainEntity' => [
+                '@id' => $brandId
+            ],
+            'breadcrumb' => [
+                '@id' => $breadcrumbId
+            ]
+        ];
+
+        if ($description !== '') {
+            $pageData['description'] = $description;
+        }
+
+        $itemList = [];
+        $position = 1;
+
+        foreach ($catalog as $product) {
+            if (empty($product->link) || empty($product->title)) {
+                continue;
+            }
+
+            $itemList[] = [
+                '@type' => 'ListItem',
+                'position' => $position++,
+                'url' => $siteUrl . '/' . App::getLocale() . '/product/' . rawurlencode($product->link),
+                'name' => (string) $product->title
+            ];
+        }
+
+        $graph = [$pageData, $brandData];
+
+        if (!empty($itemList)) {
+            $itemListId = $brandUrl . '#products';
+            $graph[] = [
+                '@type' => 'ItemList',
+                '@id' => $itemListId,
+                'url' => $brandUrl . '#products',
+                'name' => (string) $brand->name,
+                'itemListElement' => $itemList
+            ];
+        }
+
+        $graph[] = [
+            '@type' => 'BreadcrumbList',
+            '@id' => $breadcrumbId,
+            'itemListElement' => [
+                [
+                    '@type' => 'ListItem',
+                    'position' => 1,
+                    'name' => __('a.catalog') . ' ' . env('APP_NAME'),
+                    'item' => $siteUrl . '/' . App::getLocale()
+                ],
+                [
+                    '@type' => 'ListItem',
+                    'position' => 2,
+                    'name' => (string) $brand->name,
+                    'item' => $brandUrl
+                ]
+            ]
+        ];
+
+        return [
+            '@context' => 'https://schema.org',
+            '@graph' => $graph
+        ];
+    }
+
     private static function productJsonLd($product, $comments, $brandName, $categoryName, $url, $currency, $availability)
     {
         $siteUrl = rtrim(env('APP_URL', \Request::getSchemeAndHttpHost()), '/');
@@ -600,6 +709,7 @@ class MainController extends Controller
             ($request->input('sort') !== null ? $request->input('sort') : 0) ?? 0,
             ($request->input('results') !== null ? $request->input('results') : 12)
         );
+        $brandJsonLd = self::brandJsonLd($brandPage, $catalog, \Request::url());
 
         $footer_contacts = DB::table('site_options')
             ->where('option_key', 'footermenu1')
@@ -624,7 +734,8 @@ class MainController extends Controller
             'children' => collect(),
             'footer_social' => json_decode($footer_social),
             'footer_contacts' => json_decode($footer_contacts),
-            'currency_current' => Currency::curCurrency()
+            'currency_current' => Currency::curCurrency(),
+            'brandJsonLd' => $brandJsonLd
         ]);
     }
 

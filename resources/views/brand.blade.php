@@ -101,9 +101,13 @@
     @else
         <meta property="og:image" content="/images/og-logo.jpg">
     @endif
+    <script type="application/ld+json">
+        {!! json_encode($brandJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+    </script>
 @endsection
 
 @section('content')
+    @component('components.breadcrumbs', ['lnk' => $brand->name, 'by' => 'brand']) @endcomponent
     <div class="container">
         <div class="shop-layout shop-layout--sidebar--start">
             <div class="shop-layout__sidebar">
