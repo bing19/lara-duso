@@ -129,77 +129,12 @@
                             </div>
                         </div>
                         <div class="products-view__list products-list" data-layout="grid-3-sidebar" data-with-features="false">
-                            <div class="products-list__body">
-                                @if(!$catalog->isEmpty())
-                                    @foreach($catalog as $product)
-                                    <div class="products-list__item">
-                                        @component('components.product', 
-                                            [
-                                                'title' => $product->title,
-                                                'link' => $product->link,
-                                                'pic' => $product->avatar_cube,
-                                                'additional' => $product,
-                                                'currency_current' => $currency_current
-                                            ]
-                                        )
-                                        @endcomponent
-                                    </div>
-                                    @endforeach
-                                @else
-                                    <div class="container-fluid pb-5">
-                                        <div class="row">
-                                            <div class="col-2"></div>
-                                            <div class="col-12 col-md-5">
-                                                <div class="mt-md-5">
-                                                    <div class="mt-md-5">
-                                                        <small>@lang('a.oh_error')</small>
-                                                        <h3 style="opacity: 0.3">@lang('a.nothing_in_cat', ['name' => $categoryname])</h3>
-                                                        <div style="opacity: 0.4; font-weight:bold; font-size: 13px;">
-                                                            @lang('a.try_search')
-                                                        </div>
-                                                        <div class="">
-                                                            <ul class="footer-contacts__contacts d-none d-md-block">
-                                                                @foreach($footer_contacts as $contact)
-                                                                    @if($contact->lang == App::getLocale())
-                                                                    <li>
-                                                                        <i class="footer-contacts__icon fas fa-globe-americas"></i> 
-                                                                        {!! $contact->name !!}
-                                                                    </li>
-                                                                    <li>
-                                                                        <i class="footer-contacts__icon fas fa-mobile-alt"></i> 
-                                                                        {!! $contact->phone !!}
-                                                                    </li>
-                                                                    <div class="footer-hr d-none d-md-block"></div>
-                                                                    @endif
-                                                                @endforeach
-                                                            </ul>
-                                                            <ul class="footer-newsletter__social-links">
-                                                                @foreach($footer_social as $contact)
-                                                                <li class="footer-newsletter__social-link footer-newsletter__social-link--{{$contact->icon}}">
-                                                                    <a href="{{$contact->link}}" target="_blank">
-                                                                        @if($contact->icon =="facebook")
-                                                                        <i class="fab fa-facebook-f"></i>
-                                                                        @else
-                                                                        <i class="fab fa-{{$contact->icon}}"></i>
-                                                                        @endif
-                                                                    </a>
-                                                                </li>
-                                                                @endforeach
-                                                            </ul>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-12 col-md-4">
-                                                <img class="mt-5" src="/images/nothing-found.png" style="width: 100%">
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
+                            <div class="products-list__body" id="catalog-products">
+                                @include('components.catalog-products')
                             </div>
                         </div>
-                        <div class="products-view__pagination">
-                            {{$catalog->appends(request()->input())->links()}}
+                        <div class="products-view__pagination" id="catalog-pagination">
+                            @include('components.catalog-pagination')
                         </div>
                     </div>
                 </div>
@@ -207,4 +142,65 @@
         </div>
     </div>
     @include('components.carousel')
+@endsection
+
+@section('scripts')
+<script>
+    $(function () {
+        var filterForm = $('.js-catalog-filters');
+        var products = $('#catalog-products');
+        var pagination = $('#catalog-pagination');
+
+        if (!filterForm.length || !products.length) {
+            return;
+        }
+
+        function toggleResetButton() {
+            filterForm.find('.js-reset-filters').toggle(filterForm.find('input[name="brands[]"]:checked').length > 0);
+        }
+
+        function loadProducts(url, useFormData) {
+            var requestData = useFormData ? filterForm.serializeArray() : {filter_ajax: 1};
+
+            if (useFormData) {
+                requestData.push({name: 'filter_ajax', value: '1'});
+            }
+
+            products.css('opacity', '0.5');
+            pagination.css('opacity', '0.5');
+
+            $.ajax({
+                url: url || filterForm.attr('action'),
+                method: 'GET',
+                data: requestData,
+                dataType: 'json',
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            }).done(function (response) {
+                products.html(response.products);
+                pagination.html(response.pagination);
+            }).always(function () {
+                products.css('opacity', '1');
+                pagination.css('opacity', '1');
+            });
+        }
+
+        filterForm.on('change', 'input[name="brands[]"]', function () {
+            toggleResetButton();
+            loadProducts(null, true);
+        });
+
+        filterForm.on('click', '.js-reset-filters', function () {
+            filterForm.find('input[name="brands[]"]').prop('checked', false);
+            toggleResetButton();
+            loadProducts(null, true);
+        });
+
+        pagination.on('click', 'a', function (event) {
+            event.preventDefault();
+            loadProducts($(this).attr('href'), false);
+        });
+
+        toggleResetButton();
+    });
+</script>
 @endsection

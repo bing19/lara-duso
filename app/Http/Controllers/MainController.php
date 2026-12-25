@@ -765,6 +765,15 @@ class MainController extends Controller
         $featured = Product::getTopProds('duso');
         $brands = DB::table('brands')->where('source', 'LIKE', '%"duso"%')->where('brand_link', '!=', 'prochee')->select('brand_avatar', 'brand_link')->limit(18)->get();
 
+        $selectedBrands = [];
+        foreach ((array) $request->input('brands', []) as $brandLink) {
+            $brandLink = trim((string) $brandLink);
+            if ($brandLink !== '' && strlen($brandLink) <= 125) {
+                $selectedBrands[] = $brandLink;
+            }
+        }
+        $selectedBrands = array_values(array_unique($selectedBrands));
+
         if (($request->brand !== null)) {
             $categoryname = __('a.product_brand') . ' ' . ucwords($request->brand);
             $category_brands = [];
@@ -780,8 +789,22 @@ class MainController extends Controller
             $linkcategory,
             'duso',
             ($request->input('sort') !== null ? $request->input('sort') : 0) ?? 0,
-            ($request->input('results') !== null ? $request->input('results') : 12)
+            ($request->input('results') !== null ? $request->input('results') : 12),
+            $selectedBrands
         );
+
+        if ($request->ajax() && $request->input('filter_ajax') === '1') {
+            return response()->json([
+                'products' => view('components.catalog-products', [
+                    'catalog' => $catalog,
+                    'currency_current' => Currency::curCurrency(),
+                    'categoryname' => $categoryname
+                ])->render(),
+                'pagination' => view('components.catalog-pagination', [
+                    'catalog' => $catalog
+                ])->render()
+            ]);
+        }
 
         $footer_contacts = DB::table('site_options')
             ->where('option_key', 'footermenu1')
@@ -806,6 +829,7 @@ class MainController extends Controller
             'categories' => $categories, 
             'categoryname' => $categoryname, 
             'category_brands' => $category_brands,
+            'selected_brands' => $selectedBrands,
             'footer_social' => json_decode($footer_social), 
             'footer_contacts' => json_decode($footer_contacts), 
             'currency_current' => $currency_current

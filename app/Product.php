@@ -223,10 +223,11 @@ class Product extends Model
 		return $products;
 	}
 
-	public static function getProdsFromCatalog($branded = null, $category, $source, $sort = 0, $perpage = 3)
+	public static function getProdsFromCatalog($branded = null, $category, $source, $sort = 0, $perpage = 3, $brandLinks = [])
 	{
 		$select = ['*'];
 		$brand_id = 0;
+		$brand_ids = [];
 		$lang = App::getLocale();
 
 		$category_id = 0;
@@ -237,6 +238,14 @@ class Product extends Model
 		if ($branded !== null) {
 			$category_id = 0;
 			$brand_id = Brand::brandByLink($branded);
+		}
+
+		if ($branded === null && !empty($brandLinks)) {
+			$brand_ids = Brand::whereIn('brand_link', $brandLinks)
+				->where('source', 'like', '%"' . $source . '"%')
+				->where('is_active', true)
+				->pluck('id')
+				->all();
 		}
 		
 		if ($perpage > 32) {
@@ -259,6 +268,14 @@ class Product extends Model
 				}
 			}
 		)->select($select);
+
+		if ($branded === null && !empty($brandLinks)) {
+			if (!empty($brand_ids)) {
+				$products->whereIn('products.brand_id', $brand_ids);
+			} else {
+				$products->whereRaw('1 = 0');
+			}
+		}
 
 		if ($sort !== 0) {
 			if ($sort == 'expensive') {

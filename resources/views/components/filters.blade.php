@@ -1,8 +1,16 @@
 <div class="widget-filters widget" data-collapse data-collapse-opened-class="filter--opened">
+	@php $selected_brands = $selected_brands ?? []; @endphp
 	<h4 class="widget__title" style="font-size: 16px;">
 		<small>@lang('a.category')</small><br>
 		{{ $categoryname }}
 	</h4>
+	<form method="get" action="{{ Request::url() }}" class="js-catalog-filters">
+		@if(Request::filled('sort'))
+			<input type="hidden" name="sort" value="{{ Request::input('sort') }}">
+		@endif
+		@if(Request::filled('results'))
+			<input type="hidden" name="results" value="{{ Request::input('results') }}">
+		@endif
 	<div class="widget-filters__list">
 		@if(!$children->isEmpty())
 			<div class="widget-filters__item">
@@ -64,7 +72,7 @@
 				</div>
 			</div> -->
 		@endif
-		@if($category_brands !== [])
+		@if(count($category_brands) > 0)
 			<div class="widget-filters__item">
 				<div class="filter filter--opened" data-collapse-item>
 					<button type="button" class="filter__title" data-collapse-trigger>
@@ -84,10 +92,11 @@
 								</div> -->
 								<div class="filter-list__list toggle-fliter-brands" data-count="{{$category_brands->count()}}">
 									@foreach($category_brands as $key => $brand)
-									<label class="filter-list__item" style="{{($key > 2 ? 'display: none;' : '')}}">
+									@if((int) $brand->products_count > 0)
+									<label class="filter-list__item" style="{{($key > 2 && !in_array($brand->brand_link, $selected_brands, true) ? 'display: none;' : '')}}">
 										<span class="filter-list__input input-check">
 											<span class="input-check__body">
-												<input class="input-check__input" type="checkbox">
+												<input class="input-check__input" type="checkbox" name="brands[]" value="{{ $brand->brand_link }}" {{ in_array($brand->brand_link, $selected_brands, true) ? 'checked' : '' }}>
 												<span class="input-check__box"></span>
 												<svg class="input-check__icon" width="9px" height="7px">
 													<use xlink:href="/images/sprite.svg#check-9x7"></use>
@@ -97,8 +106,9 @@
 										<span class="filter-list__title">
 											{{$brand->name}}
 										</span>
-										<!-- <span class="filter-list__counter">0</span> -->
+										<span class="filter-list__counter">{{ $brand->products_count }}</span>
 									</label>
+									@endif
 									@endforeach
 								</div>
 								@if($category_brands->count() >= 5)
@@ -114,30 +124,10 @@
 				</div>
 			</div>
 		@endif
-		<!-- ================================ -->
-		<div class="widget-filters__item">
-			<div class="filter filter--opened" data-collapse-item>
-				<button type="button" class="filter__title" data-collapse-trigger>
-					@lang('a.by_price')
-					<svg class="filter__arrow" width="12px" height="7px">
-						<use xlink:href="/images/sprite.svg#arrow-rounded-down-12x7"></use>
-					</svg>
-				</button>
-				<div class="filter__body" data-collapse-content>
-					<div class="filter__container">
-						<div class="filter-price" data-min="500" data-max="1500" data-from="590" data-to="1130">
-							<div class="filter-price__slider"></div>
-							<div class="filter-price__title">@lang('a.price'): 
-								<span class="filter-price__min-value"></span> @lang('a.'.strtolower($currency_current)) – <span class="filter-price__max-value"></span> @lang('a.'.strtolower($currency_current))
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+		{{-- Price filter is temporarily hidden until its backend filtering is implemented. --}}
 	</div>
 	<div class="widget-filters__actions d-flex">
-		<button class="btn btn-primary btn-sm">@lang('a.filter')</button>
-		<!-- <button class="btn btn-secondary btn-sm">@lang('a.reset')</button> -->
+		<button type="button" class="btn btn-secondary btn-sm js-reset-filters" style="{{ empty($selected_brands) ? 'display: none;' : '' }}">@lang('a.reset_filters')</button>
 	</div>
+	</form>
 </div>

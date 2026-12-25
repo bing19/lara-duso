@@ -17,23 +17,40 @@ class Brand extends Model
 	public static function categoryBrands($cat)
 	{
 		$source = 'duso';
-		$get_children = Category::getChildrenById($cat);
-		$brands = Product::where('categories', 'like', '%'.'"'.$cat.'"'.'%');
+		if ($cat === null || $cat === '') {
+			return collect();
+		}
 
-		if ($get_children !== null) {
-			foreach ($get_children as $child) {
-				$brands = $brands->orWhere('categories', 'like', '%'.'"'.$child['id'].'"'.'%');
+		$get_children = Category::getChildrenById($cat);
+		$categoryIds = [$cat];
+		$lang = App::getLocale();
+
+		foreach ((array) $get_children as $child) {
+			if (isset($child['id'])) {
+				$categoryIds[] = $child['id'];
 			}
 		}
 
-		$brands = $brands->select('brand_id')->groupBy('brand_id')
-			->where('source', 'like', '%"duso"%')
+		$brands = Product::join('products_translations', function ($join) use ($lang) {
+			$join->on('products.id', '=', 'products_translations.product_id')
+				->where('products_translations.lang', '=', $lang);
+		})
+			->where('products.source', 'like', '%"' . $source . '"%')
+			->where('products.is_active', true)
+			->whereNotNull('products.brand_id')
+			->where(function ($query) use ($categoryIds) {
+				foreach ($categoryIds as $key => $categoryId) {
+					$method = $key === 0 ? 'where' : 'orWhere';
+					$query->{$method}('products.categories', 'like', '%"' . $categoryId . '"%');
+				}
+			})
+			->select('products.brand_id', DB::raw('COUNT(DISTINCT products.id) as products_count'))
+			->groupBy('products.brand_id')
 			->get();
-			
+
 		if (!$brands->isEmpty()) {
-			foreach ($brands as $arr){
-				$b_arr[] = $arr->brand_id;
-			}
+			$b_arr = $brands->pluck('brand_id')->all();
+			$brandCounts = $brands->pluck('products_count', 'brand_id');
 
 			$select = ["name", "brands.id", "brand_link", "source"];
 			$lang = App::getLocale();
@@ -48,10 +65,15 @@ class Brand extends Model
 				}
 			)->select($select)->get();
 
-			return $s_brands;
+			return $s_brands->map(function ($brand) use ($brandCounts) {
+				$brand->products_count = (int) ($brandCounts[$brand->id] ?? 0);
+				return $brand;
+			})->filter(function ($brand) {
+				return $brand->products_count > 0;
+			})->values();
 		}
 
-		return $s_brands = [];
+		return collect();
 	}
 
 	public static function brandByLink($link)
