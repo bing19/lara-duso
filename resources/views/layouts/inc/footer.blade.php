@@ -51,9 +51,6 @@
                                     <a href="/{{App::getLocale()}}/service" class="footer-links__link">@lang('a.service_repairs')</a>
                                 </li>
                                 <li class="footer-links__item">
-                                    <a href="/{{App::getLocale()}}/events" class="footer-links__link">@lang('a.events')</a>
-                                </li>
-                                <li class="footer-links__item">
                                     <a href="/{{App::getLocale()}}/learning" class="footer-links__link">@lang('a.study')</a>
                                 </li>
                             </ul>
