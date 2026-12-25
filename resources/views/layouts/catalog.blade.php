@@ -10,6 +10,7 @@
         <title>@yield('title'){{ env('APP_NAME') }} - @lang('a.tagline')</title>
     @endif
     @yield('meta')
+    @include('components.organization-jsonld')
     @include('layouts.inc.head')
     <style type="text/css">
         .dropcart__product-price{
