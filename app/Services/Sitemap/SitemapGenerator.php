@@ -72,6 +72,10 @@ class SitemapGenerator
             fwrite($handle, "</urlset>\n");
             fclose($handle);
 
+            if (!chmod($temporaryPath, 0644)) {
+                throw new \RuntimeException('Unable to set public permissions on the sitemap file.');
+            }
+
             if (!rename($temporaryPath, $targetPath)) {
                 throw new \RuntimeException('Unable to replace the sitemap file.');
             }
