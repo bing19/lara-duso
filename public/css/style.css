@@ -4265,7 +4265,7 @@ a.product-button.animated.tada:active{
 }
 
 .typography h1, .typography h2, .typography h3, .typography h4, .typography h5, .typography h6 {
-  margin-top: 1.75em;
+  /* margin-top: 1.75em; */
   margin-bottom: .75em;
 }
 
@@ -4378,7 +4378,7 @@ a.product-button.animated.tada:active{
 
 @media (max-width: 991px) {
   .typography h1, .typography h2, .typography h3, .typography h4, .typography h5, .typography h6 {
-    margin-top: 1.25em;
+    /* margin-top: 1.25em; */
     margin-bottom: .5em;
   }
 }
