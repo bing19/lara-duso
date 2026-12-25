@@ -48,6 +48,11 @@
 
 @section('content')
     @include('layouts.inc.slideshow')
+
+    <div class="container">
+        <h1 class="text-center mb-4" style="font-size: 24px;">@lang('a.main_home_heading')</h1>
+    </div>
+
     @include('layouts.inc.brands')
     
     <div class="container mainpage-banners">
