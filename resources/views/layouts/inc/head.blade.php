@@ -18,15 +18,7 @@
 <script src="/js/main.js"></script>
 <script src="/vendor/svg4everybody-2.1.9/svg4everybody.min.js"></script>
 <script>svg4everybody();</script>
-<!-- Hreflang -->
-@if(isset($hreflang) && count($hreflang) > 0)
-    @foreach($hreflang as $item)
-        <link rel="alternate" hreflang="{{ $item['lang'] }}" href="{{ $item['url'] }}">
-    @endforeach
-
-    <!-- x-default (основная версия ua) -->
-    <link rel="alternate" hreflang="x-default" href="{{ $hreflang[1]['url'] }}">
-@endif
+@include('layouts.inc.hreflang')
 
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':

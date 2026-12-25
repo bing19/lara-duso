@@ -173,32 +173,6 @@ class MainController extends Controller
             $availability['schema']
         );
 
-        $hreflang = [];
-        $currentPath = \Request::path();           // например: ru/product/nazvanie-tovara
-        $segments = explode('/', $currentPath);
-  
-        foreach ($languages as $lang) {
-            
-            $locale = $lang->short;
-            
-            // Заменяем первый сегмент (язык) на текущий язык
-            $newSegments = $segments;
-            $newSegments[0] = $locale;   // предполагаем, что язык — первый сегмент URL
-            
-            $url = url(implode('/', $newSegments));
-            
-            $hreflang[] = [
-                'lang' => $locale,
-                'url'  => $url
-            ];
-        }
-
-        foreach ($hreflang as $key => $item) {
-            if ($item['lang'] === 'ua') {
-                $hreflang[$key]['lang'] = 'uk';     // меняем ua → uk только для hreflang
-            }
-        }
-
         if (explode('/', \Request::path())[1] == 'embed') {
             return view('embed', [
                 'languages' => $languages,
@@ -210,7 +184,6 @@ class MainController extends Controller
                 'footer_social' => json_decode($footer_social), 
                 'footer_contacts' => json_decode($footer_contacts), 
                 'currency_current' => $currency_current,
-                'hreflang' => $hreflang,
                 'productAvailability' => $availability['schema'],
                 'productAvailabilityLabel' => $availability['label'],
                 'productAvailabilityClass' => $availability['class'],
@@ -229,7 +202,6 @@ class MainController extends Controller
             'footer_social' => json_decode($footer_social), 
             'footer_contacts' => json_decode($footer_contacts), 
             'currency_current' => $currency_current,
-            'hreflang' => $hreflang,
             'productJsonLd' => $productJsonLd,
             'productAvailability' => $availability['schema'],
             'productAvailabilityLabel' => $availability['label'],
