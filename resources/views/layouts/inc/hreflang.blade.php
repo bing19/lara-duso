@@ -1,15 +1,7 @@
 @php
-    $hreflangPath = trim(request()->path(), '/');
-    $hreflangSegments = $hreflangPath === '' ? [] : explode('/', $hreflangPath);
-
-    if (!empty($hreflangSegments) && in_array($hreflangSegments[0], ['ua', 'ru'], true)) {
-        array_shift($hreflangSegments);
-    }
-
-    $hreflangSuffix = implode('/', $hreflangSegments);
     $hreflangUrls = [
-        'uk' => url('ua' . ($hreflangSuffix !== '' ? '/' . $hreflangSuffix : '')),
-        'ru' => url('ru' . ($hreflangSuffix !== '' ? '/' . $hreflangSuffix : '')),
+        'uk' => \App\Support\SeoCanonical::alternateUrl(request(), 'ua'),
+        'ru' => \App\Support\SeoCanonical::alternateUrl(request(), 'ru'),
     ];
 @endphp
 

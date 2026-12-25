@@ -18,6 +18,8 @@
 <script src="/js/main.js"></script>
 <script src="/vendor/svg4everybody-2.1.9/svg4everybody.min.js"></script>
 <script>svg4everybody();</script>
+@include('layouts.inc.canonical')
+@include('layouts.inc.robots')
 @include('layouts.inc.hreflang')
 
 <!-- Google Tag Manager -->

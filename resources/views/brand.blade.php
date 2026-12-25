@@ -94,7 +94,6 @@
     <meta property="og:title" content="{{ $brandMetaTitle }}">
     <meta property="og:description" content="{{ $brandMetaDescription }}">
     <meta property="og:url" content="{{ Request::url() }}">
-    <link rel="canonical" href="{{ Request::url() }}">
     <meta property="og:locale" content="{{ app()->getLocale() == 'ru' ? 'ru_RU' : 'uk_UA' }}">
     @if(!empty($brand->brand_avatar))
         <meta property="og:image" content="{{ $brand->brand_avatar }}">
