@@ -2,7 +2,12 @@
 
 @php
     $brandDescriptionSource = (string) ($brand->full_descr ?: $brand->short_descr);
-    $brandDescriptionText = trim(strip_tags($brandDescriptionSource));
+    $brandDescriptionHtml = $brandDescriptionSource;
+    // Some editors save HTML entities instead of the markup itself.
+    if (preg_match('/&lt;\s*\/?\s*(p|br|ul|ol|li|strong|em|b|i|h[1-6]|div|a)\b/i', $brandDescriptionHtml)) {
+        $brandDescriptionHtml = html_entity_decode($brandDescriptionHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    $brandDescriptionText = trim(strip_tags($brandDescriptionHtml));
     $brandDescriptionWords = preg_split('/\s+/u', $brandDescriptionText, -1, PREG_SPLIT_NO_EMPTY);
     $brandDescriptionPreview = implode(' ', array_slice($brandDescriptionWords, 0, 200));
     $brandDescriptionRest = implode(' ', array_slice($brandDescriptionWords, 200));
@@ -132,11 +137,11 @@
                                     @endif
                                     <div class="{{ !empty($brand->brand_avatar) ? 'col' : 'col-12' }} typography">
                                         @if(!$brandDescriptionHasMore && $brandDescriptionSource !== '')
-                                            <div>{!! $brandDescriptionSource !!}</div>
+                                            <div>{!! $brandDescriptionHtml !!}</div>
                                         @elseif($brandDescriptionPreview !== '')
                                             <p id="brand-description-preview">{{ $brandDescriptionPreview }}…</p>
                                             <button type="button" id="brand-description-toggle" class="btn btn-link p-0">@lang('a.more')</button>
-                                            <div id="brand-description-full" class="mt-3" style="display: none;">{!! $brandDescriptionSource !!}</div>
+                                            <div id="brand-description-full" class="mt-3" style="display: none;">{!! $brandDescriptionHtml !!}</div>
                                         @endif
                                     </div>
                                 </div>
