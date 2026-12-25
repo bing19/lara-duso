@@ -178,6 +178,7 @@
             }).done(function (response) {
                 products.html(response.products);
                 pagination.html(response.pagination);
+                initLazyImages(products);
             }).always(function () {
                 products.css('opacity', '1');
                 pagination.css('opacity', '1');

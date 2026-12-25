@@ -162,13 +162,23 @@ jQuery(document).ready(function(){
 	);	
 });
 
-$(function() {
-	$('.lazy').Lazy({
+function initLazyImages(scope) {
+	var images = scope ? $(scope).find('.lazy') : $('.lazy');
+
+	if (!images.length || typeof images.Lazy !== 'function') {
+		return;
+	}
+
+	images.Lazy({
 		scrollDirection: 'vertical',
 		effect: 'fadeIn',
 		effectTime: 450,
 		threshold: 0
 	});
+}
+
+$(function() {
+	initLazyImages();
 });
 
 $(".heart").on('click touchstart', function(){
