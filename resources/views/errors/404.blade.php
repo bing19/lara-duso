@@ -9,7 +9,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="ltr">
+<html lang="{{ app()->getLocale() === 'ua' ? 'uk' : app()->getLocale() }}" dir="ltr">
 <head>
     <title>404 - @lang('a.nothing_found') - {{ env('APP_NAME') }} - @lang('a.tagline')</title>
     @yield('meta')

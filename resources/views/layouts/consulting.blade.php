@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="ltr">
+<html lang="{{ app()->getLocale() === 'ua' ? 'uk' : app()->getLocale() }}" dir="ltr">
 <head>
     <title>@yield('title'){{ env('APP_NAME') }} - @lang('a.tagline')</title>
     @yield('meta')
