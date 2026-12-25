@@ -1,5 +1,7 @@
 @php 
     $articule = $title; 
+    $cardBrand = DB::table('brands_translations')->where('brand_id', $additional->brand_id)->where('lang', App::getLocale())->value('name');
+    $cardBrandLink = DB::table('brands')->where('id', $additional->brand_id)->value('brand_link');
 @endphp
 
 <div class="product-card">
@@ -67,7 +69,7 @@
             <ul>
                 <li>
                     @lang('a.product_brand'): 
-                    {{DB::table('brands_translations')->where('brand_id', $additional->brand_id)->where('lang', App::getLocale())->value('name')}}
+                    <a href="/{{ App::getLocale() }}/brands/{{ $cardBrandLink }}">{{ $cardBrand }}</a>
                 </li>
                 <li>@lang('a.product_availability'): <span class="text-success">@lang('a.product_onstock')</span></li>
             </ul>
@@ -75,7 +77,7 @@
         <ul class="product-card__features-list">
             <li>
                 @lang('a.product_brand'): 
-                {{DB::table('brands_translations')->where('brand_id', $additional->brand_id)->where('lang', App::getLocale())->value('name')}}
+                <a href="/{{ App::getLocale() }}/brands/{{ $cardBrandLink }}">{{ $cardBrand }}</a>
             </li>
             <li>@lang('a.product_availability'): <span class="text-success">@lang('a.product_onstock')</span></li>
             <li>@lang('a.product_sku'): {{ $title }}</li>

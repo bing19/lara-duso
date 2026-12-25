@@ -58,4 +58,50 @@ class Brand extends Model
 	{
 		return Brand::where('brand_link', $link)->value('id');
 	}
+
+	public static function getAll($source = 'duso')
+	{
+		$lang = App::getLocale();
+
+		return Brand::join('brands_translations', function ($join) use ($source, $lang) {
+			$join->on('brands.id', '=', 'brands_translations.brand_id')
+				->where('brands.source', 'like', '%"' . $source . '"%')
+				->where('brands_translations.lang', '=', $lang)
+				->where('brands.is_active', '=', true);
+		})
+			->where('brands.brand_link', '!=', 'prochee')
+			->select([
+				'brands.id',
+				'brands.brand_link',
+				'brands.brand_avatar',
+				'brands_translations.name'
+			])
+			->orderBy('brands_translations.name')
+			->get();
+	}
+
+	public static function getByLink($link, $source = 'duso')
+	{
+		$lang = App::getLocale();
+
+		return Brand::join('brands_translations', function ($join) use ($source, $lang) {
+			$join->on('brands.id', '=', 'brands_translations.brand_id')
+				->where('brands.source', 'like', '%"' . $source . '"%')
+				->where('brands_translations.lang', '=', $lang)
+				->where('brands.is_active', '=', true);
+		})
+			->where('brands.brand_link', $link)
+			->where('brands.brand_link', '!=', 'prochee')
+			->select([
+				'brands.id',
+				'brands.brand_link',
+				'brands.brand_avatar',
+				'brands_translations.name',
+				'brands_translations.short_descr',
+				'brands_translations.full_descr',
+				'brands_translations.meta_title',
+				'brands_translations.meta_description'
+			])
+			->first();
+	}
 }

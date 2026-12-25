@@ -1,0 +1,171 @@
+@extends('layouts.catalog')
+
+@php
+    $brandDescriptionSource = (string) ($brand->full_descr ?: $brand->short_descr);
+    $brandDescriptionText = trim(strip_tags($brandDescriptionSource));
+    $brandDescriptionWords = preg_split('/\s+/u', $brandDescriptionText, -1, PREG_SPLIT_NO_EMPTY);
+    $brandDescriptionPreview = implode(' ', array_slice($brandDescriptionWords, 0, 200));
+    $brandDescriptionRest = implode(' ', array_slice($brandDescriptionWords, 200));
+    $brandDescriptionHasMore = $brandDescriptionRest !== '';
+    $brandMetaTitle = trim((string) ($brand->meta_title ?: $brand->name));
+    $brandMetaDescription = trim((string) ($brand->meta_description ?: mb_substr($brandDescriptionText, 0, 160, 'UTF-8')));
+@endphp
+
+@section('title'){{$brandMetaTitle}} | @endsection
+
+@section('meta')
+    <meta name="title" content="{{ $brandMetaTitle }}">
+    <meta name="description" content="{{ $brandMetaDescription }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ env('APP_NAME') }} - @lang('a.tagline')">
+    <meta property="og:title" content="{{ $brandMetaTitle }}">
+    <meta property="og:description" content="{{ $brandMetaDescription }}">
+    <meta property="og:url" content="{{ Request::url() }}">
+    <link rel="canonical" href="{{ Request::url() }}">
+    <meta property="og:locale" content="{{ app()->getLocale() == 'ru' ? 'ru_RU' : 'uk_UA' }}">
+    @if(!empty($brand->brand_avatar))
+        <meta property="og:image" content="{{ $brand->brand_avatar }}">
+    @else
+        <meta property="og:image" content="/images/og-logo.jpg">
+    @endif
+@endsection
+
+@section('content')
+    <div class="container">
+        <div class="shop-layout shop-layout--sidebar--start">
+            <div class="shop-layout__sidebar">
+                <div class="block block-sidebar">
+                    <div class="block-sidebar__item">
+                        @component('components.filters',
+                            [
+                                'categoryname' => $brand->name,
+                                'currency_current' => $currency_current,
+                                'category_brands' => [],
+                                'children' => $children
+                            ]
+                        )
+                        @endcomponent
+                    </div>
+                </div>
+            </div>
+            <div class="shop-layout__content">
+                <div class="block">
+                    <h1 class="mb-4">{{ $brand->name }}</h1>
+
+                    <div class="products-view">
+                        <div class="products-view__options">
+                            <div class="view-options">
+                                @if(!$catalog->isEmpty())
+                                    <div class="view-options__layout">
+                                        <div class="layout-switcher">
+                                            <div class="layout-switcher__list">
+                                                <button data-layout="grid-3-sidebar" data-with-features="false" title="@lang('a.grid')" type="button" class="layout-switcher__button layout-switcher__button--active">
+                                                    <svg width="16px" height="16px"><use xlink:href="/images/sprite.svg#layout-grid-16x16"></use></svg>
+                                                </button>
+                                                <button data-layout="grid-3-sidebar" data-with-features="true" title="@lang('a.gridfeatures')" type="button" class="layout-switcher__button">
+                                                    <svg width="16px" height="16px"><use xlink:href="/images/sprite.svg#layout-grid-with-details-16x16"></use></svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="view-options__legend">@lang('a.showing_results', ['count' => $catalog->count()])</div>
+                                @endif
+                                <div class="view-options__divider"></div>
+                                <div class="view-options__control">
+                                    <label for="sortprods_by">@lang('a.sort_by')</label>
+                                    <div>
+                                        <select class="form-control form-control-sm" id="sortprods_by" onchange="setUrlParams('sort', this)" {{ $catalog->isEmpty() ? 'disabled' : '' }}>
+                                            <option value="date" {{ Request::input('sort') == 'date' ? 'selected' : '' }}>@lang('a.sort_date')</option>
+                                            <option value="alphabet" {{ Request::input('sort') == 'alphabet' ? 'selected' : '' }}>@lang('a.sort_alphabet')</option>
+                                            <option value="expensive" {{ Request::input('sort') == 'expensive' ? 'selected' : '' }}>@lang('a.sort_expensive')</option>
+                                            <option value="cheap" {{ Request::input('sort') == 'cheap' ? 'selected' : '' }}>@lang('a.sort_cheap')</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="view-options__control">
+                                    <label for="showprods_res">@lang('a.show_results')</label>
+                                    <div>
+                                        <select class="form-control form-control-sm" id="showprods_res" onchange="setUrlParams('results', this)" {{ $catalog->isEmpty() ? 'disabled' : '' }}>
+                                            @foreach([12, 24, 32] as $resultCount)
+                                                <option value="{{ $resultCount }}" {{ (int) Request::input('results', 12) === $resultCount ? 'selected' : '' }}>{{ $resultCount }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="products-view__list products-list" data-layout="grid-3-sidebar" data-with-features="false">
+                            <div class="products-list__body">
+                                @forelse($catalog as $product)
+                                    <div class="products-list__item">
+                                        @component('components.product',
+                                            [
+                                                'title' => $product->title,
+                                                'link' => $product->link,
+                                                'pic' => $product->avatar_cube,
+                                                'additional' => $product,
+                                                'currency_current' => $currency_current
+                                            ]
+                                        )
+                                        @endcomponent
+                                    </div>
+                                @empty
+                                    <div class="container-fluid pb-5">
+                                        <h3 style="opacity: 0.3">@lang('a.nothing_in_cat', ['name' => $brand->name])</h3>
+                                        <div style="opacity: 0.4; font-weight: bold; font-size: 13px;">@lang('a.try_search')</div>
+                                    </div>
+                                @endforelse
+                            </div>
+                        </div>
+                        <div class="products-view__pagination">
+                            {{ $catalog->appends(request()->input())->links() }}
+                        </div>
+
+                        @if(!empty($brand->brand_avatar) || $brandDescriptionText !== '')
+                            <div class="brand-page-description mt-5 pt-4" style="border-top: 1px solid #eee;">
+                                <div class="row align-items-start">
+                                    @if(!empty($brand->brand_avatar))
+                                        <div class="col-12 col-md-3 text-center mb-4 mb-md-0">
+                                            <img src="{{ $brand->brand_avatar }}" alt="{{ $brand->name }}" style="max-width: 100%; max-height: 180px;">
+                                        </div>
+                                    @endif
+                                    <div class="{{ !empty($brand->brand_avatar) ? 'col' : 'col-12' }} typography">
+                                        @if(!$brandDescriptionHasMore && $brandDescriptionSource !== '')
+                                            <div>{!! $brandDescriptionSource !!}</div>
+                                        @elseif($brandDescriptionPreview !== '')
+                                            <p id="brand-description-preview">{{ $brandDescriptionPreview }}…</p>
+                                            <button type="button" id="brand-description-toggle" class="btn btn-link p-0">@lang('a.more')</button>
+                                            <div id="brand-description-full" class="mt-3" style="display: none;">{!! $brandDescriptionSource !!}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @include('components.carousel')
+@endsection
+
+@section('scripts')
+    @if($brandDescriptionHasMore)
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var toggle = document.getElementById('brand-description-toggle');
+                var preview = document.getElementById('brand-description-preview');
+                var full = document.getElementById('brand-description-full');
+
+                if (toggle && preview && full) {
+                    toggle.addEventListener('click', function () {
+                        preview.style.display = 'none';
+                        full.style.display = 'block';
+                        toggle.style.display = 'none';
+                    });
+                }
+            });
+        </script>
+    @endif
+@endsection

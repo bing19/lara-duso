@@ -1,3 +1,6 @@
+@php
+    $menuBrands = \App\Brand::getAll('duso');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="ltr">
 <head>
@@ -45,6 +48,59 @@
         }
         .topbar-link, .topbar-dropdown__btn {
             font-size: 15px
+        }
+
+        .brands-megamenu {
+            width: 720px;
+            max-width: calc(100vw - 30px);
+            padding: 10px 12px !important;
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .2);
+            z-index: 20;
+        }
+
+        .nav-links__item--brands .brands-megamenu {
+            left: 0 !important;
+            right: auto !important;
+            position: absolute !important;
+        }
+
+        .nav-links__item--brands {
+            position: relative !important;
+        }
+
+        .brands-megamenu__columns {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 12px;
+        }
+
+        .brands-megamenu__column {
+            flex: 1 1 0;
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .brands-megamenu__link {
+            display: block;
+            padding: 4px 7px;
+            color: #333;
+            font-size: 13px;
+            line-height: 1.15;
+            white-space: normal;
+        }
+
+        .brands-megamenu__link:hover {
+            color: #cc3333;
+            background: #f7f7f7;
+        }
+
+        @media (max-width: 1199px) {
+            .brands-megamenu {
+                width: 620px;
+            }
         }
     </style>
 </head>

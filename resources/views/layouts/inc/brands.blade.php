@@ -9,7 +9,7 @@
                 <div class="owl-carousel">
                     @foreach($brands as $key => $brand)
                         <div class="block-brands-carousel__cell" style="margin-bottom: -20px;">
-                            <a class="block-features__icon text-center" href="/{{App::getLocale()}}/products?brand={{$brand->brand_link}}">
+                            <a class="block-features__icon text-center" href="/{{App::getLocale()}}/brands/{{$brand->brand_link}}">
                                 <img src="{{$brand->brand_avatar}}" 
                                     title=" @lang('a.brandpic') {{ ucfirst($brand->brand_link) }} @lang('a.onthewebsile') {{ \Request::url() }} | {{ env('APP_NAME') }} - @lang('a.tagline')"
                                     alt="@lang('a.brandpic') {{ ucfirst($brand->brand_link) }} @lang('a.onthewebsile') {{ \Request::url() }} | {{ env('APP_NAME') }} - @lang('a.tagline')"

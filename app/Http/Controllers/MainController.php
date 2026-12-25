@@ -550,8 +550,121 @@ class MainController extends Controller
         return $compactText !== '' && preg_match('/^(.)\1{7,}$/u', $compactText);
     }
 
+    public function brands()
+    {
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+        $featured = Product::getTopProds('duso');
+        $brands = Brand::getAll('duso');
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        return view('brands', [
+            'brands' => $brands,
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories,
+            'footer_social' => json_decode($footer_social),
+            'footer_contacts' => json_decode($footer_contacts),
+            'currency_current' => Currency::curCurrency()
+        ]);
+    }
+
+    public function brand(Request $request, $brand)
+    {
+        $brandPage = Brand::getByLink($brand, 'duso');
+
+        if ($brandPage === null) {
+            return abort(404);
+        }
+
+        $currencies = Currency::getCurrencies();
+        $languages = Language::getLanguages();
+        $categories = Category::getCategories('duso');
+        $featured = Product::getTopProds('duso');
+        $brands = Brand::getAll('duso')->take(18);
+        $catalog = Product::getProdsFromCatalog(
+            $brand,
+            '',
+            'duso',
+            ($request->input('sort') !== null ? $request->input('sort') : 0) ?? 0,
+            ($request->input('results') !== null ? $request->input('results') : 12)
+        );
+
+        $footer_contacts = DB::table('site_options')
+            ->where('option_key', 'footermenu1')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        $footer_social = DB::table('site_options')
+            ->where('option_key', 'social')
+            ->where('source', 'duso')
+            ->value('option_value');
+
+        return view('brand', [
+            'brand' => $brandPage,
+            'catalog' => $catalog,
+            'brands' => $brands,
+            'featured' => $featured,
+            'languages' => $languages,
+            'currencies' => $currencies,
+            'categories' => $categories,
+            'categoryname' => $brandPage->name,
+            'category_brands' => [],
+            'children' => collect(),
+            'footer_social' => json_decode($footer_social),
+            'footer_contacts' => json_decode($footer_contacts),
+            'currency_current' => Currency::curCurrency()
+        ]);
+    }
+
     public function catalog(Request $request, $category = '', $child = '', $lvl3 = '')
     {
+        if ($request->filled('brand')) {
+            $legacyBrand = trim((string) $request->input('brand'));
+            $brandRecord = Brand::where('brand_link', $legacyBrand)
+                ->where('source', 'like', '%"duso"%')
+                ->where('is_active', true)
+                ->where('brand_link', '!=', 'prochee')
+                ->select('brand_link')
+                ->first();
+
+            // Older product pages sometimes used the translated brand name
+            // instead of the canonical brand_link in the query string.
+            if ($brandRecord === null) {
+                $brandRecord = Brand::join('brands_translations', 'brands.id', '=', 'brands_translations.brand_id')
+                    ->where('brands.source', 'like', '%"duso"%')
+                    ->where('brands.is_active', true)
+                    ->where('brands.brand_link', '!=', 'prochee')
+                    ->where('brands_translations.lang', App::getLocale())
+                    ->whereRaw('LOWER(brands_translations.name) = ?', [mb_strtolower($legacyBrand, 'UTF-8')])
+                    ->select('brands.brand_link')
+                    ->first();
+            }
+
+            if ($brandRecord !== null) {
+                $query = $request->query();
+                unset($query['brand']);
+
+                $brandUrl = url('/' . App::getLocale() . '/brands/' . rawurlencode($brandRecord->brand_link));
+                if (!empty($query)) {
+                    $brandUrl .= '?' . http_build_query($query);
+                }
+
+                return redirect()->to($brandUrl, 301);
+            }
+        }
+
         if ($lvl3 !== '') {
             $linkcategory = $lvl3;
         }else{

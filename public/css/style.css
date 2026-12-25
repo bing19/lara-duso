@@ -10811,6 +10811,7 @@ a.product-button.animated.tada:active{
   }
   .shop-layout__content {
     width: calc(100% - 285px);
+    margin-top: 20px;
   }
   [dir=ltr] .shop-layout--sidebar--start .shop-layout__sidebar {
     margin-right: 30px;
@@ -11960,6 +11961,7 @@ a.product-button.animated.tada:active{
 */
 .block {
   margin-bottom: 50px;
+  margin-top: 20px;
 }
 
 .block-white{

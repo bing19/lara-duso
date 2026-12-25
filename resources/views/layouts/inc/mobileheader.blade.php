@@ -35,6 +35,34 @@
                             <li class="mobile-links__item" data-collapse-item>
                                 <div class="mobile-links__item-title">
                                     <a href="javascript:;" class="mobile-links__item-link pl-0">
+                                        <i class="fas fa-copyright" style="color: #cc3333;"></i>
+                                        <span style="color: #62686b;padding-left: 15px;font-weight: 500;letter-spacing: -0.5px;">@lang('a.brands')</span>
+                                    </a>
+                                    <button class="mobile-links__item-toggle" type="button" style="border: none; width: unset;" data-collapse-trigger>
+                                        <svg class="mobile-links__item-arrow" width="12px" height="7px">
+                                            <use xlink:href="/images/sprite.svg#arrow-rounded-down-12x7"></use>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="mobile-links__item-sub-links" data-collapse-content>
+                                    <ul class="mobile-links mobile-links--level--1">
+                                        @foreach($menuBrands as $menuBrand)
+                                        <li class="mobile-links__item">
+                                            <div class="mobile-links__item-title">
+                                                <a href="/{{App::getLocale()}}/brands/{{$menuBrand->brand_link}}" class="mobile-links__item-link">{{$menuBrand->name}}</a>
+                                            </div>
+                                        </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="p-0">
+                        <ul class="mobile-links mobile-links--level--0" data-collapse data-collapse-opened-class="mobile-links__item--open">
+                            <li class="mobile-links__item" data-collapse-item>
+                                <div class="mobile-links__item-title">
+                                    <a href="javascript:;" class="mobile-links__item-link pl-0">
                                         <i class="fas fa-list" style="color: #cc3333;"></i>
                                         <span style="color: #62686b;padding-left: 15px;font-weight: 500;letter-spacing: -0.5px;">@lang('a.catalog')</span>
                                     </a>

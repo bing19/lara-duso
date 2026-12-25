@@ -1,7 +1,10 @@
 @extends('layouts.catalog')
 
 @section('title'){{$product->title}} | @endsection
-@php $brand = DB::table('brands_translations')->where('brand_id', $product->brand_id)->where('lang', App::getLocale())->value('name'); @endphp
+@php
+    $brand = DB::table('brands_translations')->where('brand_id', $product->brand_id)->where('lang', App::getLocale())->value('name');
+    $brandLink = DB::table('brands')->where('id', $product->brand_id)->value('brand_link');
+@endphp
 
 @section('meta')
 	<meta property="og:type" content="website">
@@ -157,7 +160,7 @@
 							</li>
 							<li>
 								@lang('a.product_brand'): 
-								<a href="/{{App::getLocale()}}/products?brand={{ strtolower($brand) }}">{{$brand}}</a>
+								<a href="/{{App::getLocale()}}/brands/{{$brandLink}}">{{$brand}}</a>
 							</li>
 							<li>
 								@lang('a.product_sku'): 
@@ -405,7 +408,7 @@
 															<strong>@lang('a.product_availability'):</strong>
 																	<span class="{{ $productAvailabilityClass }}">{{ $productAvailabilityLabel }}</span>
 														</li>
-														<li><strong>@lang('a.product_brand'):</strong> <a href="/{{App::getLocale()}}/products?brand={{ strtolower($brand) }}">{{$brand}}</a></li>
+									<li><strong>@lang('a.product_brand'):</strong> <a href="/{{App::getLocale()}}/brands/{{$brandLink}}">{{$brand}}</a></li>
 														<li><strong>@lang('a.product_sku'):</strong> {{ $product->title }}</li>
 													</ul>
 												</div>
@@ -597,7 +600,7 @@
 															<strong>@lang('a.product_availability'):</strong>
 																	<span class="{{ $productAvailabilityClass }}">{{ $productAvailabilityLabel }}</span>
 														</li>
-														<li><strong>@lang('a.product_brand'):</strong> <a href="/{{App::getLocale()}}/products?brand={{ strtolower($brand) }}">{{$brand}}</a></li>
+									<li><strong>@lang('a.product_brand'):</strong> <a href="/{{App::getLocale()}}/brands/{{$brandLink}}">{{$brand}}</a></li>
 														<li><strong>@lang('a.product_sku'):</strong> {{ $product->title }}</li>
 													</ul>
 												</div>

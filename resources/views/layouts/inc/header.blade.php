@@ -1,3 +1,7 @@
+@php
+    $menuBrandColumns = $menuBrands->chunk(12);
+@endphp
+
 <header class="site__header d-lg-none">
     <div class="mobile-header mobile-header--sticky mobile-header--stuck">
         <div class="mobile-header__panel">
@@ -469,6 +473,31 @@
                                             @lang('a.sales')
                                         </span>
                                     </a>
+                                </li>
+                                <li class="nav-links__item nav-links__item--menu nav-links__item--with-submenu nav-links__item--brands">
+                                    <a href="/{{App::getLocale()}}/brands">
+                                        <span>
+                                            @lang('a.brands')
+                                            <svg width="9px" height="6px">
+                                                <use xlink:href="/images/sprite.svg#arrow-rounded-down-9x6"></use>
+                                            </svg>
+                                        </span>
+                                    </a>
+                                    <div class="nav-links__megamenu brands-megamenu">
+                                        <div class="brands-megamenu__columns">
+                                            @foreach($menuBrandColumns as $brandColumn)
+                                                <ul class="brands-megamenu__column">
+                                                    @foreach($brandColumn as $menuBrand)
+                                                        <li>
+                                                            <a class="brands-megamenu__link" href="/{{App::getLocale()}}/brands/{{$menuBrand->brand_link}}">
+                                                                {{$menuBrand->name}}
+                                                            </a>
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+                                            @endforeach
+                                        </div>
+                                    </div>
                                 </li>
                                 <li class="nav-links__item ">
                                     <a href="https://consulting.duso.ua">

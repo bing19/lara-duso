@@ -20,6 +20,8 @@ Route::group(['prefix' => App\Http\Middleware\LocaleMiddleware::getLocale()], fu
 	Route::get('/', 'MainController@main');
 	Route::get('/in/{city}', 'MainController@main');
 	Route::get('/product/{slug}', 'MainController@product');
+	Route::get('/brands', 'MainController@brands');
+	Route::get('/brands/{brand}', 'MainController@brand');
 	Route::get('/embed/{slug}', 'MainController@product');
 	Route::get('/products/{category}/{child}/{lvl3}', 'MainController@catalog');
 	Route::get('/products/{category}/{child}', 'MainController@catalog');

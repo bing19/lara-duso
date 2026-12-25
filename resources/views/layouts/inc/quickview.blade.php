@@ -27,7 +27,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 					<div class="owl-carousel">
 						@foreach(DB::table('brands')->where('source', 'LIKE', '%"duso"%')->where('brand_link', '!=', 'prochee')->select('brand_avatar', 'brand_link')->limit(18)->get() as $key => $brand)
 						<div class="block-brands-carousel__cell" style="margin-bottom: -20px;">
-							<a class="block-features__icon text-center" href="/{{App::getLocale()}}/products?brand={{$brand->brand_link}}">
+							<a class="block-features__icon text-center" href="/{{App::getLocale()}}/brands/{{$brand->brand_link}}">
 								<img src="{{$brand->brand_avatar}}" 
 								title=" @lang('a.brandpic') {{ ucfirst($brand->brand_link) }} @lang('a.onthewebsile') {{ \Request::url() }} | {{ env('APP_NAME') }} - @lang('a.tagline')"
 								alt="@lang('a.brandpic') {{ ucfirst($brand->brand_link) }} @lang('a.onthewebsile') {{ \Request::url() }} | {{ env('APP_NAME') }} - @lang('a.tagline')"
