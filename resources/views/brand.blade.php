@@ -7,11 +7,79 @@
     if (preg_match('/&lt;\s*\/?\s*(p|br|ul|ol|li|strong|em|b|i|h[1-6]|div|a)\b/i', $brandDescriptionHtml)) {
         $brandDescriptionHtml = html_entity_decode($brandDescriptionHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
+
+    // If the admin field contains plain text, keep its line breaks in the HTML output.
+    if (strip_tags($brandDescriptionHtml) === $brandDescriptionHtml) {
+        $brandDescriptionHtml = nl2br(e($brandDescriptionHtml));
+    }
+
     $brandDescriptionText = trim(strip_tags($brandDescriptionHtml));
     $brandDescriptionWords = preg_split('/\s+/u', $brandDescriptionText, -1, PREG_SPLIT_NO_EMPTY);
-    $brandDescriptionPreview = implode(' ', array_slice($brandDescriptionWords, 0, 200));
-    $brandDescriptionRest = implode(' ', array_slice($brandDescriptionWords, 200));
+    $brandDescriptionWordLimit = 50;
+    $brandDescriptionPreviewHtml = $brandDescriptionHtml;
+    $brandDescriptionRest = implode(' ', array_slice($brandDescriptionWords, $brandDescriptionWordLimit));
     $brandDescriptionHasMore = $brandDescriptionRest !== '';
+
+    if ($brandDescriptionHasMore) {
+        $remainingWords = $brandDescriptionWordLimit;
+        $openTags = [];
+        $previewParts = [];
+        $htmlTokens = preg_split('/(<[^>]+>|[^<]+)/u', $brandDescriptionHtml, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+        $voidTags = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
+
+        foreach ($htmlTokens as $htmlToken) {
+            if ($remainingWords <= 0) {
+                break;
+            }
+
+            if (substr($htmlToken, 0, 1) === '<') {
+                if (preg_match('/^<\s*\/\s*([a-z0-9]+)/i', $htmlToken, $closingTag)) {
+                    $previewParts[] = $htmlToken;
+                    $closingTagName = strtolower($closingTag[1]);
+
+                    for ($tagIndex = count($openTags) - 1; $tagIndex >= 0; $tagIndex--) {
+                        if ($openTags[$tagIndex] === $closingTagName) {
+                            array_splice($openTags, $tagIndex, 1);
+                            break;
+                        }
+                    }
+                } elseif (preg_match('/^<\s*([a-z0-9]+)/i', $htmlToken, $openingTag)) {
+                    $previewParts[] = $htmlToken;
+                    $openingTagName = strtolower($openingTag[1]);
+
+                    if (!in_array($openingTagName, $voidTags, true) && !preg_match('/\/\s*>$/', $htmlToken)) {
+                        $openTags[] = $openingTagName;
+                    }
+                } else {
+                    $previewParts[] = $htmlToken;
+                }
+
+                continue;
+            }
+
+            $textParts = preg_split('/(\s+)/u', $htmlToken, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+            foreach ($textParts as $textPart) {
+                if (preg_match('/^\s+$/u', $textPart)) {
+                    $previewParts[] = $textPart;
+                    continue;
+                }
+
+                if ($remainingWords <= 0) {
+                    break;
+                }
+
+                $previewParts[] = $textPart;
+                $remainingWords--;
+            }
+        }
+
+        for ($tagIndex = count($openTags) - 1; $tagIndex >= 0; $tagIndex--) {
+            $previewParts[] = '</' . $openTags[$tagIndex] . '>';
+        }
+
+        $brandDescriptionPreviewHtml = implode('', $previewParts) . '…';
+    }
+
     $brandMetaTitle = trim((string) ($brand->meta_title ?: $brand->name));
     $brandMetaDescription = trim((string) ($brand->meta_description ?: mb_substr($brandDescriptionText, 0, 160, 'UTF-8')));
 @endphp
@@ -138,8 +206,8 @@
                                     <div class="{{ !empty($brand->brand_avatar) ? 'col' : 'col-12' }} typography">
                                         @if(!$brandDescriptionHasMore && $brandDescriptionSource !== '')
                                             <div>{!! $brandDescriptionHtml !!}</div>
-                                        @elseif($brandDescriptionPreview !== '')
-                                            <p id="brand-description-preview">{{ $brandDescriptionPreview }}…</p>
+                                        @elseif($brandDescriptionPreviewHtml !== '')
+                                            <div id="brand-description-preview">{!! $brandDescriptionPreviewHtml !!}</div>
                                             <button type="button" id="brand-description-toggle" class="btn btn-link p-0">@lang('a.more')</button>
                                             <div id="brand-description-full" class="mt-3" style="display: none;">{!! $brandDescriptionHtml !!}</div>
                                         @endif
