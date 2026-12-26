@@ -9215,7 +9215,7 @@ a.product__rating:hover {
 
 .product__meta {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 12px 0 20px;
   padding: 12px 0 0;
   display: -webkit-box;
   display: -ms-flexbox;
@@ -9296,6 +9296,117 @@ a.product__rating:hover {
 
 .product__actions-item {
   margin: 4px;
+}
+
+.product-purchase-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.product-purchase-benefit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  column-gap: 7px;
+  align-items: start;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.product-purchase-benefit + .product-purchase-benefit {
+  border-left: 1px solid #ebebeb;
+}
+
+.product-purchase-benefit--delivery {
+  color: #2c82c9;
+}
+
+.product-purchase-benefit--training {
+  color: #8d62c8;
+}
+
+.product-purchase-benefit--service {
+  color: #2b9b76;
+}
+
+.product-purchase-benefit--delivery .product-purchase-benefit__icon {
+  background: #2c82c9;
+}
+
+.product-purchase-benefit--training .product-purchase-benefit__icon {
+  background: #8d62c8;
+}
+
+.product-purchase-benefit--service .product-purchase-benefit__icon {
+  background: #2b9b76;
+}
+
+.product-purchase-benefit__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+}
+
+.product-purchase-benefit__content {
+  min-width: 0;
+  text-align: left;
+}
+
+.product-purchase-benefit__content h3 {
+  margin: 1px 0 2px;
+  color: #3d464d;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.product-purchase-benefit__content p {
+  margin: 0;
+  color: #7a858c;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+[dir=rtl] .product-purchase-benefit__icon {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+[dir=rtl] .product-purchase-benefit + .product-purchase-benefit {
+  border-right: 1px solid #ebebeb;
+  border-left: 0;
+}
+
+@media (max-width: 480px) {
+  .product-purchase-benefit {
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 4px;
+    padding: 0 4px;
+  }
+
+  .product-purchase-benefit__icon {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  .product-purchase-benefit__content h3 {
+    font-size: 10px;
+  }
+
+  .product-purchase-benefit__content p {
+    font-size: 8px;
+  }
 }
 
 .product__quantity {

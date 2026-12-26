@@ -176,6 +176,29 @@
 						<div class="product__availability">
 							@lang('a.product_availability'): <span class="{{ $productAvailabilityClass }}">{{ $productAvailabilityLabel }}</span>
 						</div>
+						<div class="product-purchase-benefits" aria-label="@lang('a.product_purchase_benefits')">
+							<div class="product-purchase-benefit product-purchase-benefit--delivery">
+								<div class="product-purchase-benefit__icon" aria-hidden="true"><i class="fas fa-truck"></i></div>
+								<div class="product-purchase-benefit__content">
+									<h3>@lang('a.product_purchase_delivery_title')</h3>
+									<p>@lang('a.product_purchase_delivery_text')</p>
+								</div>
+							</div>
+							<div class="product-purchase-benefit product-purchase-benefit--training">
+								<div class="product-purchase-benefit__icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+								<div class="product-purchase-benefit__content">
+									<h3>@lang('a.product_purchase_training_title')</h3>
+									<p>@lang('a.product_purchase_training_text')</p>
+								</div>
+							</div>
+							<div class="product-purchase-benefit product-purchase-benefit--service">
+								<div class="product-purchase-benefit__icon" aria-hidden="true"><i class="fas fa-tools"></i></div>
+								<div class="product-purchase-benefit__content">
+									<h3>@lang('a.product_purchase_service_title')</h3>
+									<p>@lang('a.product_purchase_service_text')</p>
+								</div>
+							</div>
+						</div>
 						<div class="product__prices">
 							@if($product->special_price > 0)
 								@if($product->price > 0)
@@ -201,7 +224,6 @@
 								</div>
 							</div>
 						</div>
-					</div>
 
 				</div>
 			</div>
