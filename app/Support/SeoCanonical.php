@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Http\Middleware\LocaleMiddleware;
+use App\News;
 use Illuminate\Http\Request;
 
 class SeoCanonical
@@ -52,8 +53,21 @@ class SeoCanonical
         return $locale . (!empty($segments) ? '/' . implode('/', $segments) : '');
     }
 
-    public static function alternateUrl(Request $request, string $locale): string
+    public static function alternateUrl(Request $request, string $locale): ?string
     {
+        $segments = array_values(array_filter(explode('/', trim($request->path(), '/')), 'strlen'));
+
+        if (!empty($segments) && in_array($segments[0], LocaleMiddleware::$languages, true)) {
+            array_shift($segments);
+        }
+
+        if (!empty($segments)
+            && $segments[0] === 'blog'
+            && !empty($segments[1])
+            && !News::hasTranslation(rawurldecode($segments[1]), 'duso', $locale)) {
+            return null;
+        }
+
         $baseUrl = rtrim(config('seo.canonical_url', 'https://duso.ua'), '/');
 
         return $baseUrl . '/' . self::localizedPath($request, $locale);

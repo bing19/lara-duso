@@ -5,25 +5,35 @@ namespace App\Http\Controllers;
 use App;
 use Redirect;
 use Request;
-use App\Language;
+use App\News;
 
 class LanguageController extends Controller
 {
 	public function locale($lang)
 	{
+	    if (!in_array($lang, App\Http\Middleware\LocaleMiddleware::$languages, true)) {
+	        return redirect()->back();
+	    }
+
 		$referer = Redirect::back()->getTargetUrl();
-	    $parse_url = parse_url($referer, PHP_URL_PATH);
+	    $parseUrl = parse_url($referer, PHP_URL_PATH);
+	    $segments = array_values(array_filter(explode('/', trim((string) $parseUrl, '/')), 'strlen'));
 
-	    $segments = explode('/', $parse_url);
+	    if (!empty($segments) && in_array($segments[0], App\Http\Middleware\LocaleMiddleware::$languages, true)) {
+	        array_shift($segments);
+	    }
 
-	    if (in_array($segments[1], App\Http\Middleware\LocaleMiddleware::$languages)) {
+	    if (!empty($segments)
+	        && $segments[0] === 'blog'
+	        && !empty($segments[1])
+	        && !News::hasTranslation(rawurldecode($segments[1]), 'duso', $lang)) {
+	        $segments = ['blog'];
+	    }
 
-	        unset($segments[1]);
-	    } 
-	    
-	    array_splice($segments, 1, 0, $lang); 
-
-	    $url = Request::root().implode("/", $segments);
+	    $url = rtrim(Request::root(), '/') . '/' . $lang;
+	    if (!empty($segments)) {
+	        $url .= '/' . implode('/', $segments);
+	    }
 	    
 	    if(parse_url($referer, PHP_URL_QUERY)){
 	        $url = $url.'?'. parse_url($referer, PHP_URL_QUERY);

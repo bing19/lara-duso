@@ -124,6 +124,16 @@ class News extends Model
 		return $news;
     }
 
+    public static function hasTranslation($link, $source, $lang)
+    {
+        return News::join('news_translations', 'news.id', '=', 'news_translations.news_id')
+            ->where('news.source', 'like', "%$source%")
+            ->where('news.link', $link)
+            ->where('news_translations.lang', $lang)
+            ->where('news.is_active', true)
+            ->exists();
+    }
+
     public static function newsCat($link)
     {
 		$lang = App::getLocale();

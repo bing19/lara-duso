@@ -6,6 +6,11 @@
 @endphp
 
 @foreach($hreflangUrls as $hreflang => $hreflangUrl)
-    <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $hreflangUrl }}">
+    @if($hreflangUrl)
+        <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $hreflangUrl }}">
+    @endif
 @endforeach
-<link rel="alternate" hreflang="x-default" href="{{ $hreflangUrls['uk'] }}">
+@php
+    $xDefaultUrl = $hreflangUrls['uk'] ?: ($hreflangUrls['ru'] ?: \App\Support\SeoCanonical::url(request()));
+@endphp
+<link rel="alternate" hreflang="x-default" href="{{ $xDefaultUrl }}">

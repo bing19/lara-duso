@@ -66,6 +66,11 @@ class PagesController extends Controller
     public function blogPost($post)
     {
         $post = News::getPost($post, 'duso');
+
+        if ($post === null) {
+            return abort(404);
+        }
+
         $currencies = Currency::getCurrencies();
         $languages = Language::getLanguages();
         $categories = Category::getCategories('duso');

@@ -42,10 +42,10 @@
                                     <a href="/{{App::getLocale()}}/products" class="footer-links__link">@lang('a.catalog')</a>
                                 </li>
                                 <li class="footer-links__item">
-                                    <a href="/{{App::getLocale()}}/sale" class="footer-links__link">@lang('a.sales') {{env('APP_NAME')}}</a>
+                                    <a href="/{{App::getLocale()}}/promo" class="footer-links__link">@lang('a.sales') {{env('APP_NAME')}}</a>
                                 </li>
                                 <li class="footer-links__item">
-                                    <a href="/{{App::getLocale()}}/consulting" class="footer-links__link">@lang('a.consulting')</a>
+                                    <a href="https://consulting.duso.ua/" class="footer-links__link">@lang('a.consulting')</a>
                                 </li>
                                 <li class="footer-links__item">
                                     <a href="/{{App::getLocale()}}/service" class="footer-links__link">@lang('a.service_repairs')</a>
