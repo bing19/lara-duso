@@ -100,15 +100,16 @@
                 </div>
             @endif
             --}}
-            {{ \App\Currency::formatFromEur($additional->special_price) }}
             @if($additional->price > 0)
-                <div style="position: absolute;font-size: 12px;font-weight:300;color: #aeaeae">
+                <div class="product-card__old-price">
                     {{ \App\Currency::formatFromEur($additional->price) }}
-                    <div style="width: 100%;height: 2px;background: #de8c00bcc;position: absolute;transform: rotate(5deg);margin-top: -7px;"></div>
                 </div>
             @endif
+            <div class="product-card__current-price">
+                {{ \App\Currency::formatFromEur($additional->special_price) }}
+            </div>
         @elseif($additional->price > 0)
-            {{ \App\Currency::formatFromEur($additional->price) }}
+            <div class="product-card__current-price">{{ \App\Currency::formatFromEur($additional->price) }}</div>
         @else
             <small>@lang('a.check_the_price')</small>
         @endif

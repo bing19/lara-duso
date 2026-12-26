@@ -3352,10 +3352,18 @@ a.product-button.animated.tada:active{
 }
 
 .product-card__old-price {
-  color: #b3b3b3;
+  display: block;
+  margin-bottom: 4px;
+  color: #9aa1a6;
   font-weight: 400;
   font-size: 13px;
+  line-height: 1.15;
   text-decoration: line-through;
+}
+
+.product-card__current-price {
+  display: block;
+  margin-top: 0;
 }
 
 .product-card__buttons {
@@ -9263,10 +9271,19 @@ a.product__rating:hover {
 }
 
 .product__old-price {
-  color: #b3b3b3;
+  display: block;
+  margin-bottom: 5px;
+  color: #9aa1a6;
   font-weight: 400;
-  font-size: 20px;
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0;
   text-decoration: line-through;
+}
+
+.product__current-price {
+  display: block;
+  margin-top: 0;
 }
 
 .product__option {

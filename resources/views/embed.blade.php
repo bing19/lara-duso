@@ -134,16 +134,17 @@
                         <div class="product__prices">
                             @if($product->special_price > 0)
                                 @if($product->price > 0)
-                                    <div style="position: absolute;font-size: 14px;margin-top: -7px;">
+                                    <div class="product__old-price">
                                         {{ \App\Currency::formatFromEur($product->price) }}
-                                        <div style="width: 90%;height: 2px;background: #b46e00cc;position: absolute;transform: rotate(11deg);margin-top: -11px;"></div>
                                     </div>
                                 @endif
-                            @endif
-                            @if($product->special_price > 0)
-                                {{ \App\Currency::formatFromEur($product->special_price) }}
+                                <div class="product__current-price">
+                                    {{ \App\Currency::formatFromEur($product->special_price) }}
+                                </div>
                             @elseif($product->price > 0)
-                                {{ \App\Currency::formatFromEur($product->price) }}
+                                <div class="product__current-price">
+                                    {{ \App\Currency::formatFromEur($product->price) }}
+                                </div>
                             @else
                                 <small style="color: slategrey;">@lang('a.check_the_price')</small>
                             @endif
