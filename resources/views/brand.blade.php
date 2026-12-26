@@ -103,6 +103,11 @@
     <script type="application/ld+json">
         {!! json_encode($brandJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
     </script>
+    @if($faqJsonLd !== null)
+        <script type="application/ld+json">
+            {!! json_encode($faqJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+        </script>
+    @endif
 @endsection
 
 @section('content')
@@ -219,6 +224,14 @@
                                     </div>
                                 </div>
                             </div>
+                        @endif
+
+                        @if($faqItems->isNotEmpty())
+                            @include('components.faq', [
+                                'faqItems' => $faqItems,
+                                'faqId' => 'brand-faq',
+                                'faqTitle' => __('a.faq_title')
+                            ])
                         @endif
                     </div>
                 </div>

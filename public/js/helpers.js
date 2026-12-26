@@ -596,63 +596,68 @@ $(document).mouseup(function(e) {
     }
 });
 
-$("div.site-header__search > div > form > input.search__input.mhsi01-f091safe1").keyup(function(){
-	let before = $(this).val();
+$(".site-header__search .search__input.mhsi01-f091safe1, .mobile-header__search-input.mhsi01-f091safe0").on('input', function(){
+	let input = this;
+	let $input = $(input);
+	let isMobile = $input.hasClass('mhsi01-f091safe0');
+	let $results = isMobile ? $('.mobile-header__search-body') : $('.site-header__search .results');
+	let requestValue = $.trim($input.val());
 
-	setTimeout(function(){
-		let now = $("div.site-header__search > div > form > input.search__input.mhsi01-f091safe1").val();
-		
-		if (now == before) {
-			if (now.length > 1) {
-				$.post("/" + $('#token').attr('locale') + "/live-search/" + now, {_token: $('#token').attr('content')},
-					function(d){
-						if (d.length > 0) {
-							$('div.site-header__search > div > div > div.results').html('');
-							$.each(d, function(i, e){
-								let result = '';
-								result += '<div class="livesearch-result-block">';
-								result += '<a href="/' + $('#token').attr('locale') + '/product/' + e.link + '">';
-								result += '<img src="' + e.avatar_cube + '" width="40">';
-								result += '<div class="livesearch-result-block-inner">';
-								result += '<div class="name">' + e.title;
-								result += '<div class="starrs">';
+	clearTimeout(input.liveSearchTimer);
 
-								if (e.rating == 1) {
-									result += '<i class="fa fa-star"></i>';
-								}
-								if (e.rating == 2) {
-									result += '<i class="fa fa-star"></i><i class="fa fa-star"></i>';
-								}
-								if (e.rating == 3) {
-									result += '<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>';
-								}
-								if (e.rating == 4) {
-									result += '<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>';
-								}
-								if (e.rating == 5) {
-									result += '<i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i>';
-								}
-
-								result += '</div>';
-								result += '</div>';
-								// result += '<div class="price" style="">' + e.price + ' ' + e.currency + '</div>';
-								result += '</div>';
-								result += '</a>';
-								result += '</div>';
-
-								$('div.site-header__search > div > div > div.results').append(result);
-							})
-                        } else {
-                        	let nf = $('div.site-header__search > div > div > div.results').data('nothing');
-							$('body > div.site > header.site__header.d-lg-block.d-none > div > div.site-header__middle.container > div.site-header__search > div > div > div.results').html('<div class="data-nothing">' + nf + '</div>');
-                        }
-					}
-				);
-			}
+	if (requestValue.length < 2) {
+		if (isMobile) {
+			$results.hide();
 		}
 		return;
-	}, 400)
-})
+	}
+
+	input.liveSearchTimer = setTimeout(function(){
+		if ($.trim(input.value) !== requestValue) {
+			return;
+		}
+
+		$.post(
+			"/" + $('#token').attr('locale') + "/live-search/" + encodeURIComponent(requestValue),
+			{_token: $('#token').attr('content')}
+		).done(function(data){
+			$results.html('');
+
+			if (!Array.isArray(data) || data.length === 0) {
+				$results.html('<div class="data-nothing">' + $results.data('nothing') + '</div>');
+			} else {
+				$.each(data, function(i, e){
+					let stars = '';
+					for (let star = 0; star < Number(e.rating); star++) {
+						stars += '<i class="fa fa-star"></i>';
+					}
+
+					let result = '';
+					result += '<div class="livesearch-result-block">';
+					result += '<a href="/' + $('#token').attr('locale') + '/product/' + encodeURIComponent(e.link) + '">';
+					result += '<img src="' + $('<div>').text(e.avatar_cube || '').html() + '" width="40">';
+					result += '<div class="livesearch-result-block-inner">';
+					result += '<div class="name">' + $('<div>').text(e.title || '').html();
+					result += '<div class="starrs">' + stars + '</div>';
+					result += '</div>';
+					result += '</div>';
+					result += '</a>';
+					result += '</div>';
+					$results.append(result);
+				});
+			}
+
+			if (isMobile) {
+				$results.show();
+			}
+		}).fail(function(){
+			$results.html('<div class="data-nothing">' + $results.data('nothing') + '</div>');
+			if (isMobile) {
+				$results.show();
+			}
+		});
+	}, 400);
+});
 
 $(document).ready(function() {
 	setTimeout(function(){

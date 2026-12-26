@@ -19,6 +19,11 @@
 	<script type="application/ld+json">
 	{!! json_encode($productJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_PRESERVE_ZERO_FRACTION) !!}
 	</script>
+	@if($faqJsonLd !== null)
+	<script type="application/ld+json">
+	{!! json_encode($faqJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+	</script>
+	@endif
 @endsection
 @section('content')
 	@component('components.breadcrumbs', ['lnk' => $product->link ?? '', 'by' => 'prod']) @endcomponent
@@ -248,6 +253,9 @@
 					@if(json_decode($product->chars_json) !== null && json_decode($product->chars_json) !== [])
 					<a href="#tab-specification" class="product-tabs__item" style="white-space: nowrap;">@lang('a.product_tabspecs')</a>
 					@endif
+					@if($faqItems->isNotEmpty())
+					<a href="#tab-description" class="product-tabs__item js-product-faq-tab" style="white-space: nowrap;">@lang('a.faq_short_title')</a>
+					@endif
 					<a href="#tab-reviews" class="product-tabs__item" style="white-space: nowrap;">@lang('a.product_tabreviews')</a>
 				</div>
 				<div class="product-tabs__content">
@@ -418,6 +426,13 @@
 								</div>
 							</div>
 						</div>
+						@if($faqItems->isNotEmpty())
+							@include('components.faq', [
+								'faqItems' => $faqItems,
+								'faqId' => 'product-faq',
+								'faqTitle' => __('a.faq_title')
+							])
+						@endif
 					</div>
 					@if(json_decode($product->chars_json) !== null && json_decode($product->chars_json) !== [])
 					<div class="product-tabs__pane" id="tab-specification">

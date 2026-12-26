@@ -201,6 +201,8 @@ return [
     'product_tabdescr' => 'Все о товаре',
     'product_tabspecs' => 'Характеристики',
     'product_tabreviews' => 'Отзывы',
+    'faq_title' => 'Часто задаваемые вопросы',
+    'faq_short_title' => 'ЧАВО',
     'product_addwishlist' => 'В список желаний',
     'product_addcompare' => 'Сравнить',
     'product_rating' => 'Рейтинг',

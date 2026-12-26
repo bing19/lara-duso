@@ -17,7 +17,7 @@
                     </a>
 
                     <div class="mobile-header__search">
-                        <form class="mobile-header__search-form" action="/{{ App::getLocale() }}/search" onsubmit="$(this).attr('action', '/{{ App::getLocale() }}/search/' + $('.mhsi01-f091safe0').val())">
+                        <form class="mobile-header__search-form" action="/{{ App::getLocale() }}/search" onsubmit="$(this).attr('action', '/{{ App::getLocale() }}/search/' + encodeURIComponent($('.mhsi01-f091safe0').val()))">
                             <input class="mobile-header__search-input mhsi01-f091safe0" placeholder="@lang('a.search_placeholder')" type="text" autocomplete="off" pattern="[^()/><\][\\\x22,;|]+">
                             <input type="hidden" name="live" value="false">
                             <button class="mobile-header__search-button mobile-header__search-button--submit" type="submit">
@@ -25,12 +25,14 @@
                                     <use xlink:href="/images/sprite.svg#search-20"></use>
                                 </svg>
                             </button>
-                            <button class="mobile-header__search-button mobile-header__search-button--close" type="submit">
+                            <button class="mobile-header__search-button mobile-header__search-button--close" type="button">
                                 <svg width="20px" height="20px">
                                     <use xlink:href="/images/sprite.svg#cross-20"></use>
                                 </svg>
                             </button>
-                            <div class="mobile-header__search-body"></div>
+                            <div class="mobile-header__search-body" data-nothing="@lang('a.nothing_found')">
+                                <div class="data-nothing">@lang('a.search_put')</div>
+                            </div>
                         </form>
                     </div>
 
@@ -219,7 +221,7 @@
             </div>
             <div class="site-header__search">
                 <div class="search">
-                    <form class="search__form" action="/{{ App::getLocale() }}/search" onsubmit="$(this).attr('action', '/{{ App::getLocale() }}/search/' + $('.mhsi01-f091safe1').val())">
+                    <form class="search__form" action="/{{ App::getLocale() }}/search" onsubmit="$(this).attr('action', '/{{ App::getLocale() }}/search/' + encodeURIComponent($('.mhsi01-f091safe1').val()))">
                         <input class="search__input mhsi01-f091safe1" placeholder="@lang('a.search_placeholder')" type="text" autocomplete="off" pattern="[^()/><\][\\\x22,;|]+" onfocus="$('.search-autocomplete-a').show()">
                         <input type="hidden" name="live" value="false">
                         <button class="search__button" type="submit">

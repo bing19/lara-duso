@@ -197,6 +197,8 @@ return [
     'product_tabdescr' => 'Все про товар',
     'product_tabspecs' => 'Характеристики',
     'product_tabreviews' => 'Відгуки',
+    'faq_title' => 'Поширені запитання',
+    'faq_short_title' => 'Поширені запитання',
     'product_addwishlist' => 'До списку бажань',
     'product_addcompare' => 'Порівняти',
     'product_rating' => 'Рейтинг',

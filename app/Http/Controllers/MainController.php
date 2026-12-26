@@ -191,6 +191,9 @@ class MainController extends Controller
             ]);
         }
 
+        $faqItems = self::faqItems('product', $product->product_id);
+        $faqJsonLd = self::faqJsonLd($faqItems);
+
         return view('product', [
             'languages' => $languages,
             'featured' => $featured,
@@ -206,7 +209,9 @@ class MainController extends Controller
             'productAvailability' => $availability['schema'],
             'productAvailabilityLabel' => $availability['label'],
             'productAvailabilityClass' => $availability['class'],
-            'reviewSummary' => $reviewSummary
+            'reviewSummary' => $reviewSummary,
+            'faqItems' => $faqItems,
+            'faqJsonLd' => $faqJsonLd
         ]);
     }
 
@@ -240,6 +245,106 @@ class MainController extends Controller
             'rating' => $reviewCount > 0 ? round($ratingTotal / $reviewCount, 1) : 0,
             'count' => $reviewCount,
             'label' => $reviewLabel
+        ];
+    }
+
+    private static function faqItems($entityType, $entityId)
+    {
+        return DB::table('faq_items')
+            ->where('entity_type', $entityType)
+            ->where('entity_id', $entityId)
+            ->where('locale', App::getLocale())
+            ->where('is_active', 1)
+            ->whereNotNull('question')
+            ->where('question', '<>', '')
+            ->whereNotNull('answer')
+            ->where('answer', '<>', '')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(function ($faq) {
+                $faq->question_text = self::faqPlainText($faq->question);
+                $faq->answer_html = self::faqSafeHtml($faq->answer);
+                $faq->answer_text = self::faqPlainText($faq->answer_html);
+
+                return $faq;
+            })
+            ->filter(function ($faq) {
+                return $faq->question_text !== '' && $faq->answer_text !== '';
+            })
+            ->values();
+    }
+
+    private static function faqPlainText($value)
+    {
+        $text = html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('/\s+/u', ' ', $text);
+
+        return trim($text);
+    }
+
+    private static function faqSafeHtml($value)
+    {
+        $html = html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $allowedTags = '<p><br><ul><ol><li><strong><em><b><i><a>';
+        $html = strip_tags($html, $allowedTags);
+
+        return preg_replace_callback('/<\s*(\/?)\s*([a-z0-9]+)(?:\s+[^>]*)?\s*\/?>/i', function ($match) {
+            $closing = $match[1] === '/';
+            $tag = strtolower($match[2]);
+
+            if ($closing) {
+                return '</' . $tag . '>';
+            }
+
+            if ($tag === 'br') {
+                return '<br>';
+            }
+
+            if ($tag === 'a') {
+                $attributes = $match[0];
+                $href = '';
+
+                if (preg_match('/\bhref\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $attributes, $hrefMatch)) {
+                    $href = $hrefMatch[1] !== '' ? $hrefMatch[1] : ($hrefMatch[2] !== '' ? $hrefMatch[2] : $hrefMatch[3]);
+                }
+
+                if ($href !== '' && !preg_match('/^\s*(?:javascript|data|vbscript):/i', $href)) {
+                    return '<a href="' . e($href) . '">';
+                }
+            }
+
+            return '<' . $tag . '>';
+        }, $html);
+    }
+
+    private static function faqJsonLd($faqItems)
+    {
+        $mainEntity = [];
+
+        foreach ($faqItems as $faq) {
+            if ($faq->question_text === '' || $faq->answer_text === '') {
+                continue;
+            }
+
+            $mainEntity[] = [
+                '@type' => 'Question',
+                'name' => $faq->question_text,
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $faq->answer_text
+                ]
+            ];
+        }
+
+        if (empty($mainEntity)) {
+            return null;
+        }
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $mainEntity
         ];
     }
 
@@ -681,6 +786,8 @@ class MainController extends Controller
             ($request->input('sort') !== null ? $request->input('sort') : 0) ?? 0,
             ($request->input('results') !== null ? $request->input('results') : 12)
         );
+        $faqItems = self::faqItems('brand', $brandPage->id);
+        $faqJsonLd = self::faqJsonLd($faqItems);
         $brandJsonLd = self::brandJsonLd($brandPage, $catalog, \Request::url());
 
         $footer_contacts = DB::table('site_options')
@@ -707,7 +814,9 @@ class MainController extends Controller
             'footer_social' => json_decode($footer_social),
             'footer_contacts' => json_decode($footer_contacts),
             'currency_current' => Currency::curCurrency(),
-            'brandJsonLd' => $brandJsonLd
+            'brandJsonLd' => $brandJsonLd,
+            'faqItems' => $faqItems,
+            'faqJsonLd' => $faqJsonLd
         ]);
     }
 
