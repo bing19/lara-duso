@@ -15,10 +15,16 @@ Route::get('/', function () {
     return redirect('/'. App\Http\Middleware\LocaleMiddleware::$mainLanguage);
 });
 
+Route::get('/in/{city}', function () {
+    return redirect('/' . App\Http\Middleware\LocaleMiddleware::$mainLanguage, 301);
+});
+
 Route::group(['prefix' => App\Http\Middleware\LocaleMiddleware::getLocale()], function(){
 	Auth::routes();
 	Route::get('/', 'MainController@main');
-	Route::get('/in/{city}', 'MainController@main');
+	Route::get('/in/{city}', function () {
+		return redirect('/' . App::getLocale(), 301);
+	});
 	Route::get('/product/{slug}', 'MainController@product');
 	Route::get('/brands', 'MainController@brands');
 	Route::get('/brands/{brand}', 'MainController@brand');
@@ -128,7 +134,7 @@ Route::get('/home', function () {
 });
 
 Route::get('/' . App\Http\Middleware\LocaleMiddleware::getLocale() . '/in', function () {
-	return redirect('/' . App\Http\Middleware\LocaleMiddleware::getLocale());
+	return redirect('/' . App\Http\Middleware\LocaleMiddleware::getLocale(), 301);
 });
 
 Route::get('/locale/{lang}', 'LanguageController@locale');

@@ -127,7 +127,6 @@
 
 <script src="/vendor/desoslide/jquery.desoslide.min.js"></script>
 <script src="/js/helpers.js"></script>
-<script src="/js/geo.js" async></script>
 @yield('scripts')
 <script>
     (function(w,d,u){

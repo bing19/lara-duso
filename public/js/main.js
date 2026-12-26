@@ -1,4 +1,4 @@
-function cityRedirect(t) {}! function(t) {
+! function(t) {
     "use strict";
     let e = !1;
     try {

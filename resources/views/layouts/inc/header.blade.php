@@ -216,21 +216,6 @@
                 <a href="/{{App::getLocale()}}">
                     <img src="/images/logo-black.png">
                 </a>
-                <div class="country-select">
-                    <a href="javascript:;">
-                        <div class="row">
-                            <div class="col-12 country-city-selector">
-                                <div style="float: left; position: relative;width: 33px;"><img src="/images/location.svg" style="width: 25px;opacity: 0.5"></div>
-                                <div style="float: left; position: relative; width: calc(100% - 33px)">
-                                    <span id="city-current">{{ App\Language::city() }}</span>
-                                    <svg width="7px" height="5px" style="float: left; margin: 10px;opacity: 0.5">
-                                        <use xlink:href="/images/sprite.svg#arrow-rounded-down-7x5"></use>
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
             </div>
             <div class="site-header__search">
                 <div class="search">
@@ -287,146 +272,13 @@
             </div>
         </div>
 
-        <div class="countries-container">
-            <div class="container" style="max-width: 1199px;">
-                <div class="row justify-content-center countries-listing">
-                    <div class="col-12">
-                        <h2 class="mt-3">@lang('a.choose_country')</h2>
-                        <p class="mb-5"><i class="fas fa-truck"></i> @lang('a.all_ua_delivery')</p>
-                        <a class="cursor-pointer close-country">&times;</a>
-                    </div>
-                    <ul class="cities__list col-6 col-md-3">
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.White_Church'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.White_Church'))}}`)" class="cursor-pointer cities__name js-city" data-city="White_Church">@lang('a.White_Church')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Boryspil'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Boryspil'))}}`)" class="cursor-pointer cities__name js-city" data-city="Boryspil">@lang('a.Boryspil')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Cornflowers'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Cornflowers'))}}`)" class="cursor-pointer cities__name js-city" data-city="Cornflowers">@lang('a.Cornflowers')</a>
-                        </li>
-                        <li class="cities__item cities__item_main">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__(''))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Vinnitsa'))}}`)" class="cursor-pointer cities__name js-city" data-city="Vinnitsa">@lang('a.Vinnitsa')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Dnepr'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Dnepr'))}}`)" class="cursor-pointer cities__name js-city" data-city="Dnepr">@lang('a.Dnepr')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Zhytomyr'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Zhytomyr'))}}`)" class="cursor-pointer cities__name js-city" data-city="Zhytomyr">@lang('a.Zhytomyr')</a>
-                        </li>
-                        <li class="cities__item cities__item_main">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Zaporozhye'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Zaporozhye'))}}`)" class="cities__name js-city" data-city="Zaporozhye">@lang('a.Zaporozhye')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Hmelnitski'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Hmelnitski'))}}`)" class="cursor-pointer cities__name js-city" data-city="Hmelnitski">@lang('a.Hmelnitski')</a>
-                        </li>
-                    </ul>
-                    <ul class="cities__list col-6 col-md-3">
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Ivano_Frankivsk'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Ivano_Frankivsk'))}}`)" class="cursor-pointer cities__name js-city" data-city="Ivano_Frankivsk">@lang('a.Ivano_Frankivsk')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Ishmael'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Ishmael'))}}`)" class="cursor-pointer cities__name js-city" data-city="Ishmael">@lang('a.Ishmael')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Irpin'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Irpin'))}}`)" class="cursor-pointer cities__name js-city" data-city="Irpin">@lang('a.Irpin')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Kamyanets_Podilsky'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Kamyanets_Podilsky'))}}`)" class="cities__name js-city" data-city="Kamyanets_Podilsky">@lang('a.Kamyanets_Podilsky')</a>
-                        </li>
-                        <li class="cities__item cities__item_main_others">
-                            <a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Kiev'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Kiev'))}}`)" class="cursor-pointer cities__name js-city _active main_other" data-city="Kiev">
-                                <img class="js-city__logo js-city__logo_black" src="/images/logo-black.png">
-                                <img class="js-city__logo js-city__logo_white" src="/images/logo-white.png">
-                                <span class="js-city__logo_city">@lang('a.Kiev')</span>
-                            </a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Korostyshev'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Korostyshev'))}}`)" class="cursor-pointer cities__name js-city" data-city="Korostyshev">@lang('a.Korostyshev')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Kramatorsk'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Kramatorsk'))}}`)" class="cursor-pointer cities__name js-city" data-city="Kramatorsk">@lang('a.Kramatorsk')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Kremenchug'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Kremenchug'))}}`)" class="cursor-pointer cities__name js-city" data-city="Kremenchug">@lang('a.Kremenchug')</a>
-                        </li>
-                    </ul>
-                    <ul class="cities__list col-6 col-md-3">
-                        <li class="cities__item cities__item_main">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Kryvyi_Rih'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Kryvyi_Rih'))}}`)" class="cities__name js-city" data-city="Kryvyi_Rih">@lang('a.Kryvyi_Rih')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__(''))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Kropyvnytsky'))}}`)" class="cursor-pointer cities__name js-city" data-city="Kropyvnytsky">@lang('a.Kropyvnytsky')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Lutsk'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Lutsk'))}}`)" class="cursor-pointer cities__name js-city" data-city="Lutsk">@lang('a.Lutsk')</a>
-                        </li>
-                        <li class="cities__item cities__item_main">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Lviv'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Lviv'))}}`)" class="cursor-pointer cities__name js-city" data-city="Lviv">@lang('a.Lviv')</a>
-                        </li>
-                        <li class="cities__item cities__item_main">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Nikolaev'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Nikolaev'))}}`)" class="cursor-pointer cities__name js-city" data-city="Nikolaev">@lang('a.Nikolaev')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Butts'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Butts'))}}`)" class="cursor-pointer cities__name js-city" data-city="Butts">@lang('a.Butts')</a>
-                        </li>
-                        <li class="cities__item cities__item_main_others">
-                            <a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Odessa'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Odessa'))}}`)" class="cursor-pointer cities__name js-city main_other" data-city="Odessa">
-                                <img class="js-city__logo js-city__logo_black" src="/images/logo-black.png">
-                                <img class="js-city__logo js-city__logo_white" src="/images/logo-white.png">
-                                <span class="js-city__logo_city">@lang('a.Odessa')</span>
-                            </a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Poltava'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Poltava'))}}`)" class="cursor-pointer cities__name js-city" data-city="Poltava">@lang('a.Poltava')</a>
-                        </li>
-                    </ul>
-                    <ul class="cities__list col-6 col-md-3">
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Uzhhorod'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Uzhhorod'))}}`)" class="cursor-pointer cities__name js-city" data-city="Uzhhorod">@lang('a.Uzhhorod')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Uman'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Uman'))}}`)" class="cursor-pointer cities__name js-city" data-city="Uman">@lang('a.Uman')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Fastov'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Fastov'))}}`)" class="cursor-pointer cities__name js-city" data-city="Fastov">@lang('a.Fastov')</a>
-                        </li>
-                        <li class="cities__item cities__item_main">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Kharkov'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Kharkov'))}}`)" class="cursor-pointer cities__name js-city" data-city="Kharkov">@lang('a.Kharkov')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Kherson'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Kherson'))}}`)" class="cursor-pointer cities__name js-city" data-city="Kherson">@lang('a.Kherson')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Cherkasy'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Cherkasy'))}}`)" class="cursor-pointer cities__name js-city" data-city="Cherkasy">@lang('a.Cherkasy')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Chernihiv'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Chernihiv'))}}`)" class="cursor-pointer cities__name js-city" data-city="Chernihiv">@lang('a.Chernihiv')</a>
-                        </li>
-                        <li class="cities__item">
-                        	<a href="/{{App::getLocale()}}/in/{{App\Language::transliterate(__('a.Chernivtsi'))}}" onclick="cityRedirect(this, '{{App::getLocale()}}', `{{App\Language::transliterate(__('a.Chernivtsi'))}}`)" class="cursor-pointer cities__name js-city" data-city="Chernivtsi">@lang('a.Chernivtsi')</a>
-                        </li>
-                    </ul>
-              </div>
-                <div class="row">
-                    <div class="col-12 mt-3">
-                        <p>
-                            <small style="opacity: 0.7">
-                                @lang('a.country_expl1')<br>@lang('a.country_expl2')
-                            </small>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <div class="site-header__nav-panel">
             <div class="nav-panel ">
                 <div class="nav-panel__container container">
                     <div class="nav-panel__row">
 
                         <div class="nav-panel__departments">
-                            <div class="departments {{(Request::path() !== 'ru' && Request::path() !== 'ua' ? '' : 'departments--opened departments--fixed')}} {{ (Request::is('ua/in/*') ? 'departments--opened departments--fixed' : '' ) }} {{ (Request::is('ru/in/*') ? 'departments--opened departments--fixed' : '' ) }}" data-departments-fixed-by=".block-slideshow" id="departments-cat-menu" data-token="{{csrf_token()}}" data-locale="{{ App::getLocale() }}">
+                            <div class="departments {{(Request::path() !== 'ru' && Request::path() !== 'ua' ? '' : 'departments--opened departments--fixed')}}" data-departments-fixed-by=".block-slideshow" id="departments-cat-menu" data-token="{{csrf_token()}}" data-locale="{{ App::getLocale() }}">
                                 <div class="departments__body">
                                     <div class="departments__links-wrapper">
                                         <ul class="departments__links">
@@ -596,4 +448,5 @@
     </div>
 </header>
 <div class="header-overlay"></div>
+
 

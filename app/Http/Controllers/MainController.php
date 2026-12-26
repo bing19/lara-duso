@@ -29,7 +29,7 @@ class MainController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function main($city = '')
+    public function main()
     {
         $ads = [];
         $currencies = Currency::getCurrencies();

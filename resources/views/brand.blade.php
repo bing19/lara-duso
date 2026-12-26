@@ -108,7 +108,8 @@
 @section('content')
     @component('components.breadcrumbs', ['lnk' => $brand->name, 'by' => 'brand']) @endcomponent
     <div class="container">
-        <div class="shop-layout shop-layout--sidebar--start">
+        <div class="shop-layout">
+            {{--
             <div class="shop-layout__sidebar">
                 <div class="block block-sidebar">
                     <div class="block-sidebar__item">
@@ -124,7 +125,8 @@
                     </div>
                 </div>
             </div>
-            <div class="shop-layout__content">
+            --}}
+            <div class="shop-layout__content" style="width: 100%; margin-top: 20px;">
                 <div class="block">
                     <h1 class="mb-4">{{ $brand->name }}</h1>
 
