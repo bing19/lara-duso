@@ -45,10 +45,9 @@ Route::group(['prefix' => App\Http\Middleware\LocaleMiddleware::getLocale()], fu
 	Route::get('/learning', 'PagesController@page');
 	Route::get('/service', 'PagesController@page');
 	Route::get('/work', 'PagesController@page');
-	Route::get('/consulting', 'PagesController@consulting');
-	Route::get('/consulting/salon-krasotyi-pod-klyuch', 'PagesController@key');
-	Route::get('/consulting/spa-salon-pod-klyuch', 'PagesController@spa');
-	Route::get('/consulting/kosmetologicheskij-czentr-pod-klyuch', 'PagesController@center');
+	Route::get('/consulting/{path?}', function () {
+		return redirect()->away('https://consulting.duso.ua', 301);
+	})->where('path', '.*');
 
 	Route::get('/sign-in', 'MainController@signIn');
 	Route::get('/sign-up', 'MainController@signIn');

@@ -109,7 +109,7 @@
                                     <ul class="mobile-links mobile-links--level--1">
                                         <li class="mobile-links__item">
                                             <div class="mobile-links__item-title">
-                                                <a href="/{{App::getLocale()}}/consulting" class="mobile-links__item-link">@lang('a.consulting')</a>
+                                                <a href="https://consulting.duso.ua/" class="mobile-links__item-link">@lang('a.consulting')</a>
                                             </div>
                                         </li>
                                         <li class="mobile-links__item">

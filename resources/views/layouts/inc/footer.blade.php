@@ -131,7 +131,7 @@
             </div>
             <div class="site-footer__bottom">
                 <div class="site-footer__copyright">
-                    DUSO.UA | @lang('a.developers')
+                    DUSO.UA
                 </div>
                 <div class="site-footer__payments">
                     <img src="/images/payments.png"
