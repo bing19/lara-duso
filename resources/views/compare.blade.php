@@ -106,17 +106,20 @@
                           <td data-tabletd="{{$product->link}}">
                             <div style="max-width: 150px;">
                               @if($product->special_price > 0)
-                                <div style="position: absolute;font-size: 14px;margin-top: -7px;">
-                                  {{$product->price}} {{ $currency_current ?? 'EUR' }}
-                                  <div style="width: 90%;height: 2px;background: #b46e00cc;position: absolute;transform: rotate(11deg);margin-top: -11px;"></div>
-                                </div>
+                                @if($product->price > 0)
+                                  <div style="position: absolute;font-size: 14px;margin-top: -7px;">
+                                    {{ \App\Currency::formatFromEur($product->price) }}
+                                    <div style="width: 90%;height: 2px;background: #b46e00cc;position: absolute;transform: rotate(11deg);margin-top: -11px;"></div>
+                                  </div>
+                                @endif
                               @endif
                               @if($product->special_price > 0)
-                                {{ $product->special_price ?? '<small style="color: slategrey;">' . __('a.check_the_price') . '</small>'}}
+                                {{ \App\Currency::formatFromEur($product->special_price) }}
+                              @elseif($product->price > 0)
+                                {{ \App\Currency::formatFromEur($product->price) }}
                               @else
-                                {{ $product->price ?? '<small style="color: slategrey;">' . __('a.check_the_price') . '</small>'}}
+                                <small style="color: slategrey;">@lang('a.check_the_price')</small>
                               @endif
-                              <small style="color: slategrey;">{{ $currency_current ?? 'EUR' }}</small>
                             </div>
                           </td>
                         @endforeach

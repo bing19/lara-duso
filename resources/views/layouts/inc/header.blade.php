@@ -165,21 +165,7 @@
                         <div class="topbar-dropdown">
                             <button class="topbar-dropdown__btn" type="button">
                                 @lang('a.currency'): <span class="topbar__item-value">{{ strtoupper($currency_current) }}</span>
-                                <svg width="7px" height="5px">
-                                    <use xlink:href="/images/sprite.svg#arrow-rounded-down-7x5"></use>
-                                </svg>
                             </button>
-                            <div class="topbar-dropdown__body">
-                                <ul class="menu menu--layout--topbar">
-                                    @foreach($currencies as $currency)
-                                    <li>
-                                        <a href="/currency/{{ strtolower($currency->short_name) }}">
-                                            {{ $currency->sign }} @lang('a.' .$currency->name)
-                                        </a>
-                                    </li>
-                                    @endforeach
-                                </ul>
-                            </div>
                         </div>
                     </div>
 

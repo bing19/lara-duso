@@ -121,22 +121,17 @@
                                 <tbody class="checkout__totals-products">
                                     
                                     @php $total_price = 0; @endphp
-                                    {{--
                                     @foreach($products as $product)
                                     <tr>
                                         <td>{{ $product->title }} &times; {{ $product->quantity }}</td>
                                         @php
-                                            if($product->special_price > 0){
-                                                $current_price = $product->special_price;
-                                            }else{
-                                                $current_price = $product->price;
-                                            }
-                                            $total_price = $total_price + $current_price*$product->quantity;
+                                            $current_price = $product->current_price;
+                                            $line_total = $current_price * $product->quantity;
+                                            $total_price = $total_price + $line_total;
                                         @endphp
-                                        <td style="text-transform: uppercase;"><strong>{{ $current_price*$product->quantity }}</strong> {{ $currency_current }}</td>
+                                        <td><strong>{{ \App\Currency::formatAmount($line_total, $product->currency) }}</strong></td>
                                     </tr>
                                     @endforeach
-                                    --}}
                                 </tbody>
                                 <tbody class="checkout__totals-subtotals">
                                     <tr>
@@ -146,7 +141,7 @@
                                 <tfoot class="checkout__totals-footer d-none">
                                     <tr>
                                         <th>@lang('a.total')</th>
-                                        <td style="text-transform: uppercase;"><strong id="price-delivery-total">{{$total_price}}</strong> {{ $currency_current }}</td>
+                                        <td><strong id="price-delivery-total">{{ \App\Currency::formatAmount($total_price, $currency_current) }}</strong></td>
                                     </tr>
                                 </tfoot>
                             </table>

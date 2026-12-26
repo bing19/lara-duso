@@ -9111,6 +9111,16 @@ a.product-button.animated.tada:active{
   margin-bottom: 5px;
 }
 
+a.product__rating {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.product__rating:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
 .product__rating-stars {
   padding-top: 2px;
 }

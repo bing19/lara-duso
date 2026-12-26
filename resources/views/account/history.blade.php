@@ -85,8 +85,7 @@
                                             @component('components.status', ['status' => $order->status]) @endcomponent
                                         </td>
                                         <td>
-                                            <strong>{{ $order->full_price-$order->discount }}</strong> 
-                                            <span style="text-transform: uppercase;">{{$currency_current}}</span>
+                                            <strong>{{ \App\Currency::formatAmount($order->full_price-$order->discount, $order->payment_currency ?? 'EUR') }}</strong>
                                         </td>
                                     </tr>
                                     @endforeach

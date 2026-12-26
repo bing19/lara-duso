@@ -76,8 +76,7 @@
                         </div>
                     </td>
                     <td class="cart-table__column cart-table__column--total" data-title="@lang('a.price')">
-                        <strong>{{-- $product->price --}} </strong>
-                        <span>{{-- $currency_current ?? 'EUR' --}}</span>
+                        <strong>{{ \App\Currency::formatAmount($product->current_price, $product->currency) }}</strong>
                     </td>
                     <td class="cart-table__column cart-table__column--remove">
                         <button type="button" class="btn btn-light btn-sm btn-svg-icon" onclick="rCartzVLXkWJjr1D5AEda('{{$product->link}}', this); $(this).addClass('product-card__quickview--preload')">
@@ -88,7 +87,7 @@
                     </td>
                 </tr>
                 @php
-                    $total[] = $product->price*$product->quantity;
+                    $total[] = $product->current_price*$product->quantity;
                     $quantity = $quantity + (1*$product->quantity);
                 @endphp
                 @endforeach
@@ -115,7 +114,7 @@
                 {{--
                 @lang('a.total'): 
                 <span>{{ array_sum($total) }}</span>
-                <small> {{ $currency_current ?? 'EUR' }}</small>
+                <small> {{ Currency::curCurrency() }}</small>
                 --}}
             </h5>
         </div>

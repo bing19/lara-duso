@@ -523,16 +523,14 @@ class MainController extends Controller
         }
 
         if ($price !== null) {
-            $currencyCode = strtoupper(trim((string) $currency));
-            if (!preg_match('/^[A-Z]{3}$/', $currencyCode)) {
-                $currencyCode = 'EUR';
-            }
+            $currencyCode = Currency::curCurrency();
+            $convertedPrice = Currency::convertFromEur($price);
 
             $schema['offers'] = [
                 '@type' => 'Offer',
                 'url' => $url,
                 'availability' => $availability,
-                'price' => $price,
+                'price' => $convertedPrice,
                 'priceCurrency' => $currencyCode,
                 'seller' => [
                     '@type' => 'Organization',
@@ -1110,7 +1108,9 @@ class MainController extends Controller
                 $return[$key]['avatar_cube'] = $value->avatar_cube;
                 $return[$key]['title'] = $value->title;
                 $return[$key]['rating'] = $value->rating;
-                $return[$key]['price'] = ($value->special_price > $value->price && $value->special_price !== 0 ? $value->special_price : $value->price);
+                $price = $value->special_price > 0 ? $value->special_price : $value->price;
+                $return[$key]['price'] = Currency::convertFromEur($price);
+                $return[$key]['price_formatted'] = Currency::formatFromEur($price);
                 $return[$key]['currency'] = $currency_current;
 
                 if ($key == 5) {
@@ -1125,10 +1125,6 @@ class MainController extends Controller
 
     public function setCookieCur($currency) 
     {
-        if ($currency !== null && $currency !== '') {
-            setcookie('currency_current', $currency, time() + 2*7*24*60*60,'/','catalog.duso.ua', false);
-        }
-        
         return redirect()->back();
     }
 
@@ -1426,17 +1422,20 @@ class MainController extends Controller
         if (!$products->isEmpty()) {
             $total = 0;
             $json = [];
+            $storeCurrency = Currency::getDefaultCurrency();
+            $currencyCode = strtoupper((string) $storeCurrency->short_name);
+            $currencyRate = (float) $storeCurrency->exchange_rate_to_eur;
+            $currencyRate = $currencyRate > 0 ? $currencyRate : 1;
 
             foreach ($products as $key => $p) {
-
-                if ($p->special_price > 0) {
-                    $current_price = $p->special_price;
-                }else{
-                    $current_price = $p->price;
-                }
+                $current_price_eur = $p->special_price > 0 ? $p->special_price : $p->price;
+                $current_price = Currency::convertFromEur($current_price_eur);
 
                 $json[$key]['title'] = $p->title;
                 $json[$key]['price'] = $current_price;
+                $json[$key]['price_eur'] = (float) $current_price_eur;
+                $json[$key]['currency'] = $currencyCode;
+                $json[$key]['exchange_rate_to_eur'] = $currencyRate;
                 $json[$key]['pic'] = $p->avatar_cube;
                 $json[$key]['link'] = $p->link;
                 $json[$key]['quantity'] = $p->quantity;
@@ -1454,6 +1453,8 @@ class MainController extends Controller
 
             DB::table('deals')->insert([
                 'full_price' => $total,
+                'payment_currency' => $currencyCode,
+                'payment_currency_rate' => $currencyRate,
                 'status' => 1,
                 'discount' => 0.00,
                 'user_id' => Auth::user()->id ?? ($newaccount == 'on' ? $user_id : 0),
@@ -1484,14 +1485,14 @@ class MainController extends Controller
         $data->email = $request->checkout_email;
         $data->name = $request->checkout_firstn;
         $data->order_id = $order_id;
-        $data->currency = Currency::curCurrency();
+        $data->currency = $currencyCode;
         $notif->products = $json;
         $notif->total = $total;
         $notif->order_id = $order_id;
         $notif->email = $request->checkout_email;
         $notif->name = $request->checkout_firstn;
         $notif->surname = $request->checkout_lastn;
-        $notif->currency = Currency::curCurrency();
+        $notif->currency = $currencyCode;
         $notif->user_id = $user_id;
         
         Mail::to($request->checkout_email)->send(new OrderSubmitedEmail($data));
@@ -1546,7 +1547,10 @@ class MainController extends Controller
     public function cartPageUpdates($tkn)
     {
         $products = self::cartPrepare($tkn);
-        return view('additional.cart.page', ['products' => $products]);
+        return view('additional.cart.page', [
+            'products' => $products,
+            'currency_current' => Currency::curCurrency(),
+        ]);
     }
 
     public function cartModalUpdates($tkn)
@@ -1605,7 +1609,14 @@ class MainController extends Controller
 
     public function cartUpdate(Request $request, $tkn)
     {
-        return $products = self::cartPrepare($tkn);
+        $products = self::cartPrepare($tkn);
+
+        foreach ($products as $product) {
+            $product->price = $product->current_price;
+            $product->price_formatted = $product->current_price_formatted;
+        }
+
+        return $products;
     }
 
     public function checkWishes(Request $request, $tkn)
@@ -1880,6 +1891,15 @@ class MainController extends Controller
             ->where('orders.token', $tkn)
             ->where('orders.status', 'cart')
             ->get();
+
+        foreach ($products as $product) {
+            $product->current_price_eur = $product->special_price > 0
+                ? $product->special_price
+                : $product->price;
+            $product->current_price = Currency::convertFromEur($product->current_price_eur);
+            $product->current_price_formatted = Currency::formatFromEur($product->current_price_eur);
+            $product->currency = Currency::curCurrency();
+        }
 
         return $products;
     }

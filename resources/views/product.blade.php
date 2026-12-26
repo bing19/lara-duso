@@ -69,7 +69,7 @@
 								<img src="/images/logos/p-03.png" alt="Celebrity Prime E. Доставим бесплатно по вашему адресу. DUSO - Создаем beauty-бизнес для вас" title="Celebrity Prime E. Доставим бесплатно по вашему адресу. DUSO - Создаем beauty-бизнес для вас">
 							</a> -->
 						</div>
-						<div class="product__rating">
+						<a class="product__rating" href="#tab-reviews" onclick="checkTabsActive('tab-reviews')">
 							<div class="product__rating-stars">
 								<div class="rating">
 									<div class="rating__body">
@@ -98,11 +98,9 @@
 								</div>
 							</div>
 							<div class="product__rating-legend">
-								<a href="#tab-reviews" onclick="checkTabsActive('tab-reviews')">
-															{{ $reviewSummary['count'] }} {{ $reviewSummary['label'] }}
-								</a>
+								{{ $reviewSummary['count'] }} {{ $reviewSummary['label'] }}
 							</div>
-						</div>
+						</a>
 						@if($product->variations !== [])
 						<div class="product__variations row mt-3 mb-3">
 							<div class="col-12">
@@ -125,10 +123,10 @@
 										</div>
 										<br>
 										<div>
-											<strong>{{$var['price']}} {{$currency_current}}</strong>
+											<strong>{{ \App\Currency::formatFromEur($var['price']) }}</strong>
 										</div>
 									"
-									data-content="{{$var['price']}}" 
+									data-content="{{ \App\Currency::formatFromEur($var['price']) }}"
 									data-original-title="{{$var['title']}}">
 									<a href="/{{App::getLocale()}}/product/{{$var['link']}}">
 										<img class="lazy" src="/images/preloader.gif" data-src="{{$var['avatar_cube']}}" width="100%" alt="{{$var['title']}} {{env('APP_NAME')}} - @lang('a.tagline')">
@@ -179,65 +177,27 @@
 							@lang('a.product_availability'): <span class="{{ $productAvailabilityClass }}">{{ $productAvailabilityLabel }}</span>
 						</div>
 						<div class="product__prices">
-							@php $prica_array = []; @endphp  <!-- 99,81 -->
-							@if(in_array($product->id, $prica_array))
-								@if($product->special_price > 0)
+							@if($product->special_price > 0)
+								@if($product->price > 0)
 									<div style="position: absolute;font-size: 14px;margin-top: -7px;">
-										{{$product->price}} @lang('a.check_the_price')
+										{{ \App\Currency::formatFromEur($product->price) }}
 										<div style="width: 90%;height: 2px;background: #b46e00cc;position: absolute;transform: rotate(11deg);margin-top: -11px;"></div>
 									</div>
 								@endif
-								@if($product->special_price > 0)
-									{{ $product->special_price ?? '<small style="color: slategrey;">' . __('a.check_the_price') . '</small>'}}
-								@else
-									{{ $product->price ?? '<small style="color: slategrey;">' . __('a.check_the_price') . '</small>'}}
-								@endif
+								{{ \App\Currency::formatFromEur($product->special_price) }}
+							@elseif($product->price > 0)
+								{{ \App\Currency::formatFromEur($product->price) }}
 							@else
-
 								<small style="color: slategrey;">@lang('a.check_the_price')</small>
 							@endif
-							<div class="product-button-container">
-
-				            <!-- <a href="javascript:;" class="product-button compare-btn-m" data-compare="{{$product->link}}" data-notinalist="fa-balance-scale" data-inalist="fa-balance-scale-left">
-				                <i class="fas fa-balance-scale"></i>
-				            </a>
-				            <a href="javascript:;" class="product-button animated tada" data-wish="{{$product->link}}" onclick="rWishzVLXkWJjr12D5AEda5D('{{$product->link}}', this)" style="position: relative;">
-				                <i class="far fa-heart"></i>
-				                <i class="fas fa-heart"></i>
-				            </a> -->
 						</div>
-
 						<div class="product__options">
 							<div class="form-group product__option">
-								<label class="product__option-label" for="product-quantity">@lang('a.add_p_tocart')</label>
 								<div class="product__actions">
-									<a href="javascript:;" class="product-button product-card__addtocart product__actions-item product__actions-item--addtocart" data-lnk="{{ $product->link }}" style="max-height: 52px;width: 150px;padding: 10px 25px;background:#cc3333;color: white;border-radius: 4px;margin-right: 15px;">
+									<a href="javascript:;" class="product-button product-card__addtocart product__actions-item product__actions-item--addtocart" data-lnk="{{ $product->link }}" style="max-height: 52px;width: 150px;padding: 10px 25px;background:#cc3333;color: white;border-radius: 4px;">
 										<div style="font-weight: 500;float: left" class="buy-text" data-bought="@lang('a.add_to_cart')" data-buy="@lang('a.add_to_cart')">@lang('a.add_to_cart')</div>
 										<i class="fas fa-shopping-basket cart-update" style="float: left;margin-top: 5px;margin-left: 7px;"></i>
 									</a>
-									<div style="margin-top: -7px;position: relative;">
-										<input type="hidden" name="p" value="{{ $product->link }}">
-										<textarea class="d-none" id="rate-text" name="text"></textarea>
-										<input type="hidden" id="rate-email" name="email">
-										<input type="hidden" id="rate-author" name="author">
-										<input type="hidden" name="type" value="product">
-										<input type="hidden" name="stars" id="starts-rate" value="5">
-										<div class="form-group">
-											<a class="stars" href="#tab-reviews" onclick="checkTabsActive('tab-reviews')">
-												<input class="star star-5" type="radio" name="star"/>
-												<label class="star star-5"></label>
-												<input class="star star-4" type="radio" name="star"/>
-												<label class="star star-4"></label>
-												<input class="star star-3" type="radio" name="star"/>
-												<label class="star star-3"></label>
-												<input class="star star-2" type="radio" name="star"/>
-												<label class="star star-2"></label>
-												<input class="star star-1" type="radio" name="star"/>
-												<label class="star star-1"></label>
-											</a>
-										</div>
-										<a href="javascript:;" id="rate-send" data-sent="d" style="position: absolute;top: 0;right: 0; display: none;"><i class="fa fa-check"></i></a>
-									</div>
 								</div>
 							</div>
 						</div>
@@ -388,7 +348,6 @@
 									<img alt="{{$product->title}}" src="{{ $product->avatar_cube }}" style="width: 100%">
 									<div class="product__options">
 										<div class="form-group product__option">
-											<label class="product__option-label" for="product-quantity">@lang('a.add_p_tocart')</label>
 											<div class="product__actions">
 												<div style="width: 100%">
 													<a href="javascript:;" class="product-button product-card__addtocart product__actions-item product__actions-item--addtocart" data-lnk="{{ $product->link }}" style="max-height: 52px;width: 139px;padding: 5px 19px;background:#cc3333;color: white;border-radius: 4px;">
@@ -397,20 +356,13 @@
 													</a>
 												</div>
 												<div class="product__prices pl-1">
-													{{--
 													@if($product->special_price > 0)
-													<div style="position: absolute;font-size: 14px;margin-top: -7px;">
-														{{$product->price}} @lang('a.check_the_price')
-														<div style="width: 90%;height: 2px;background: #b46e00cc;position: absolute;transform: rotate(11deg);margin-top: -11px;"></div>
-													</div>
-													@endif
-													@if($product->special_price > 0)
-													{{ $product->special_price ?? '<small style="color: slategrey; text-transform: uppercase;">' . __('a.check_the_price') . '</small>'}}
+														{{ \App\Currency::formatFromEur($product->special_price) }}
+													@elseif($product->price > 0)
+														{{ \App\Currency::formatFromEur($product->price) }}
 													@else
-													{{ $product->price ?? '<small style="color: slategrey; text-transform: uppercase;">' . __('a.check_the_price') . '</small>'}}
+														<small style="color: slategrey; text-transform: uppercase;">@lang('a.check_the_price')</small>
 													@endif
-													--}}
-													<small style="color: slategrey; text-transform: uppercase;">@lang('a.check_the_price')</small>
 													<ul style="font-size: 13px;padding: 0;list-style: none;font-weight: 300;">
 														<li class="product__meta-availability">
 															<strong>@lang('a.product_availability'):</strong>
@@ -587,7 +539,6 @@
 									<img alt="{{$product->title}}" src="{{ $product->avatar_cube }}" style="width: 100%">
 									<div class="product__options">
 										<div class="form-group product__option">
-											<label class="product__option-label" for="product-quantity">@lang('a.add_p_tocart')</label>
 											<div class="product__actions">
 												<div style="width: 100%">
 													<a href="javascript:;" class="product-button product-card__addtocart product__actions-item product__actions-item--addtocart" data-lnk="{{ $product->link }}" style="max-height: 52px;width: 139px;padding: 5px 19px;background:#cc3333;color: white;border-radius: 4px;">
@@ -596,20 +547,13 @@
 													</a>
 												</div>
 												<div class="product__prices pl-1">
-													{{--
 													@if($product->special_price > 0)
-													<div style="position: absolute;font-size: 14px;margin-top: -7px;">
-														{{$product->price}} @lang('a.check_the_price')
-														<div style="width: 90%;height: 2px;background: #b46e00cc;position: absolute;transform: rotate(11deg);margin-top: -11px;"></div>
-													</div>
-													@endif
-													@if($product->special_price > 0)
-													{{ $product->special_price ?? '<small style="color: slategrey; text-transform: uppercase;">' . __('a.check_the_price') . '</small>'}}
+														{{ \App\Currency::formatFromEur($product->special_price) }}
+													@elseif($product->price > 0)
+														{{ \App\Currency::formatFromEur($product->price) }}
 													@else
-													{{ $product->price ?? '<small style="color: slategrey; text-transform: uppercase;">' . __('a.check_the_price') . '</small>'}}
+														<small style="color: slategrey; text-transform: uppercase;">@lang('a.check_the_price')</small>
 													@endif
-													--}}
-													<small style="color: slategrey; text-transform: uppercase;">@lang('a.check_the_price')</small>
 													<ul style="font-size: 13px;padding: 0;list-style: none;font-weight: 300;">
 														<li class="product__meta-availability">
 															<strong>@lang('a.product_availability'):</strong>

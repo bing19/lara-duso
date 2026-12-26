@@ -85,7 +85,7 @@
     </div>
     <div class="product-card__actions">
         <div class="product-card__prices">
-        	<small>@lang('a.check_the_price')</small>
+        @if($additional->special_price > 0)
         	{{-- 
             @if($additional->special_price > 0)
                 {{ $additional->special_price ?? '<small style="color: slategrey;">' . __('a.check_the_price') . '</small>'}}
@@ -100,6 +100,18 @@
                 </div>
             @endif
             --}}
+            {{ \App\Currency::formatFromEur($additional->special_price) }}
+            @if($additional->price > 0)
+                <div style="position: absolute;font-size: 12px;font-weight:300;color: #aeaeae">
+                    {{ \App\Currency::formatFromEur($additional->price) }}
+                    <div style="width: 100%;height: 2px;background: #de8c00bcc;position: absolute;transform: rotate(5deg);margin-top: -7px;"></div>
+                </div>
+            @endif
+        @elseif($additional->price > 0)
+            {{ \App\Currency::formatFromEur($additional->price) }}
+        @else
+            <small>@lang('a.check_the_price')</small>
+        @endif
         </div>
         <hr>
         <div class="product-button-container">

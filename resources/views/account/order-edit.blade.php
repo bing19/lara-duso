@@ -13,6 +13,7 @@
 @endsection
 
 @section('content')
+@php $orderCurrency = $order->payment_currency ?? 'EUR'; @endphp
 @component('components.breadcrumbs', ['by' => 'account', 'lnk' => 'order_edit']) @endcomponent
 <div class="block">
     <div class="container">
@@ -89,13 +90,11 @@
                                           </ul>
                                       </td>
                                       <td class="cart-table__column cart-table__column--price">
-                                        {{ $prod->price }} 
-                                        <small style="text-transform: uppercase;">{{ $currency_current }}</small>
+                                        {{ \App\Currency::formatAmount($prod->price, $orderCurrency) }}
                                       </td>
                                       <td class="cart-table__column cart-table__column--quantity" style="white-space: nowrap;">{{ $prod->quantity }} шт</td>
                                       <td class="cart-table__column cart-table__column--total">
-                                        {{ $prod->quantity*$prod->price }} 
-                                        <small style="text-transform: uppercase;">{{ $currency_current }}</small>
+                                        {{ \App\Currency::formatAmount($prod->quantity*$prod->price, $orderCurrency) }}
                                       </td>
                                   </tr>
                                   @endforeach
@@ -106,8 +105,7 @@
                             <div class="col-6 text-left"><strong>{{$order->payment}}</strong></div>
                             <div class="col-6 text-right">
                               @lang('a.total'): 
-                              <strong>{{$order->full_price}}</strong>
-                              <small style="text-transform: uppercase;">{{ $currency_current }}</small>
+                              <strong>{{ \App\Currency::formatAmount($order->full_price, $orderCurrency) }}</strong>
                             </div>
                           </div>
                     </div>

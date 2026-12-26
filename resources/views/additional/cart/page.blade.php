@@ -1,4 +1,7 @@
-@php $quantity = 0; @endphp
+@php
+    $quantity = 0;
+    $total = [];
+@endphp
 @if(!$products->isEmpty())
 <div class="row">
     <div class="col-xl-8 col-12 col-lg-8 col-md-7">
@@ -76,8 +79,7 @@
                         </div>
                     </td>
                     <td class="cart-table__column cart-table__column--total" data-title="@lang('a.price')">
-                        <strong>{{--$product->price--}} </strong>
-                        <span>{{-- $currency_current ?? 'EUR' --}}</span>
+                        <strong>{{ \App\Currency::formatAmount($product->current_price, $product->currency) }}</strong>
                     </td>
                     <td class="cart-table__column cart-table__column--remove">
                         <button type="button" class="btn btn-light btn-sm btn-svg-icon" onclick="rCartzVLXkWJjr1D5AEda('{{$product->link}}', this); $(this).addClass('product-card__quickview--preload')">
@@ -88,7 +90,7 @@
                     </td>
                 </tr>
                 @php
-                    $total[] = $product->price*$product->quantity;
+                    $total[] = $product->current_price*$product->quantity;
                     $quantity = $quantity + (1*$product->quantity);
                 @endphp
                 @endforeach
@@ -132,7 +134,7 @@
                     <!-- <tfoot class="cart__totals-footer">
                         <tr>
                             <th>@lang('a.total')</th>
-                            <td>{{ array_sum($total) }} {{ $currency_current ?? 'EUR' }}</td>
+                            <td>{{ \App\Currency::formatAmount(array_sum($total), $currency_current) }}</td>
                         </tr>
                     </tfoot> -->
                 </table>
